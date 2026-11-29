@@ -1,6 +1,15 @@
 # Changelog
 
-## Unreleased
+## 1.4.1 — 2026-11-29
+
+### Changed
+- `intraday-risk-sizing`: index freeze quantities are fixed values from NSE/FAOP/76693
+  (5 Oct 2026), and a `qtyfreeze.csv` index row that disagrees with the latest circular
+  is stale, so fail closed. The SEBI Dec 2024 master circular has no later edition.
+- `indian-equity-charges`: Zerodha charges 18% GST on IPFT; NSE is silent.
+- `kite-connect-safety`: the hosted Kite MCP README lists order tools, so do not assume
+  they are absent.
+- `docs/unverified-claims.md`: 4 rows resolved, 19 rows reworded with what was read.
 
 ### Fixed
 - `scripts/run_evals.py` turns off an installed copy of this plugin in both modes.

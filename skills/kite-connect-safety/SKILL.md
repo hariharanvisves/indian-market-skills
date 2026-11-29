@@ -366,7 +366,9 @@ without a decision fails.
 - The hosted Kite MCP (`mcp.kite.trade`) is read-only except GTT. Zerodha support says:
   "All operations are read-only. Order placement is not available except for GTT orders"
   (https://support.zerodha.com/category/trading-and-markets/general-kite/others-kite/articles/connect-zerodha-ai-assistant).
-  Login is via Kite, with no credential sharing with the AI tool. Treat GTT creation
+  Login is via Kite, with no credential sharing with the AI tool. The server's README lists place_order, modify_order and cancel_order and says only that the hosted
+  version "excludes potentially destructive trading operations", so do not assume those tools are absent.
+  Treat GTT creation
   through the MCP as a live order path. Config is read at client startup. It is distinct from your own SDK-based order code.
 - A **self-hosted** Kite MCP exposes order-placement tools to whatever model is
   attached. Treat that as a live path: do not enable it unattended, and prefer

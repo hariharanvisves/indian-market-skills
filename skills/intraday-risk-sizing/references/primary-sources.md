@@ -13,6 +13,7 @@ files at order time.
 | [NSE/FAOP/67134](https://nsearchives.nseindia.com/content/circulars/FAOP67134.pdf) | 13 Mar 2025 | Stock futures use the underlying's cash tick; stock options stayed at ₹0.05 then; tick in the F&O contract files |
 | [NSE/FAOP/70382](https://nsearchives.nseindia.com/content/circulars/FAOP70382.pdf) | 23 Sep 2025 | Stock options tick ₹0.05 to ₹0.01 for underlying below ₹250 from 3 Nov 2025; monthly review |
 | [NSE/FAOP/49118](https://archives.nseindia.com/content/circulars/FAOP49118.pdf) | 31 Jul 2021 | Section A: an order above the freeze quantity is frozen and automatically rejected; stock freeze is the lesser of 1% of the market-wide position limit and a notional of about ₹2.5 crore, rounded to lots; revised monthly and on corporate-action ex-dates |
+| [NSE/FAOP/76693](https://nsearchives.nseindia.com/content/circulars/FAOP76693.pdf) | 1 Oct 2026 | Index quantity-freeze methodology of NSE/FAOP/73928 no longer applies; fixed limits from 5 Oct 2026 (Nifty 3,510; Bank Nifty 1,440; Fin Nifty 3,240; Midcap Select 5,760; Nifty Next 50 1,125). NSE/FAOP/67775 and 73928 returned 404 |
 | [NSE/FAOP/65435](https://nsearchives.nseindia.com/content/circulars/FAOP65435.pdf) | 5 Dec 2024 | `qtyfreeze.csv` and `fo_mktlots.csv` disseminated from 9 Dec 2024 on the equity-derivatives contract-information page |
 | [NSE/FAOP/61157](https://nsearchives.nseindia.com/content/circulars/FAOP61157.pdf) | 15 Mar 2024 | Earlier discontinuation of those two reports; the MII contract file `NSE_FO_contract_ddmmyyyy.csv.gz` also carries quantity freeze and market lot |
 | [NSE/FAOP/70616](https://nsearchives.nseindia.com/content/circulars/FAOP70616.pdf) | 3 Oct 2025 | Nifty 50 lot 75 to 65 (and Nifty Bank, Financial Services, Mid Select) from 28 Oct 2025 EOD; existing weekly and monthly contracts keep the old lot until their December 2025 expiries; the lot lives in the contract file |
@@ -30,7 +31,7 @@ exist. Treat the contract file as the source and check what NSE publishes on the
   2 weeks' advance notice; a higher revised lot applies to new contracts only; the lot size is
   the same across exchanges for one underlying:
   [PDF](https://www.sebi.gov.in/sebi_data/commondocs/dec-2024/RE_Chapter%205%20-%20Exchange%20Traded%20Derivatives%20FINAL_1_p.pdf).
-  A later master circular may have replaced this edition; check before citing a clause number.
+  No later edition existed on 2026-11-29: SEBI circular HO/47/11/11(3)2025-MRD-POD2/I/23843/2026 (15 Oct 2026) amends Chapter 5 of the 30 Dec 2024 master circular. Check the clause number against that amendment.
 
 ## Broker (Kite Connect v3 docs)
 

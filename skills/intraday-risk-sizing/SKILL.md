@@ -132,7 +132,9 @@ underlying alone, with no expiry, is a defect.
 orders "having quantity more than the respective freeze quantity limit ... shall be frozen and
 automatically rejected"). Read the freeze quantity per underlying from the exchange file, never
 a constant: stock freeze limits are revised monthly and on the ex-date of a corporate action;
-read index freeze quantities from NSE's file too. The columns documented for Kite's instrument
+index freeze quantities are fixed values in NSE/FAOP/76693 (from 5 Oct 2026), not a formula. NSE's
+`qtyfreeze.csv` (nsearchives.nseindia.com/content/fo/) still showed older index values on 2026-11-29,
+so when the file and the latest circular disagree, treat the file as stale and fail closed. The columns documented for Kite's instrument
 dump (`instrument_token`, `exchange_token`, `tradingsymbol`, `name`, `last_price`, `expiry`,
 `strike`, `tick_size`, `lot_size`, `instrument_type`, `segment`, `exchange`) include no freeze
 quantity ([kite-connect-safety](../kite-connect-safety/SKILL.md) §8f), so a Kite integration still

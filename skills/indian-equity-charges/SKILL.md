@@ -41,7 +41,7 @@ cost errors.
 | GST | 18% | both | **brokerage + SEBI fee + transaction charge** |
 | DP charge | varies by broker: ₹15.34 at Zerodha (includes its own GST); ₹3.5 + ₹16.5 plus 18% GST at Groww | **sell only** | **flat, per scrip** |
 
-NSE rates are from NSE/FA/73061 (27 Feb 2026), effective 1 Mar 2026 (<https://nsearchives.nseindia.in/content/circulars/FA73061.pdf>): per ₹ crore per side, including ₹0.01 IPFT, cash 307 (0.00307%), futures 183 (0.00183%), options 3,553 on premium (0.03553%). The circular splits cash into ₹306.99 transaction charge plus ₹0.01 IPFT and is silent on GST, so whether IPFT sits inside the GST base is not confirmed. The difference is 18% of ₹0.01 per crore, about ₹0.002 per crore.
+NSE rates are from NSE/FA/73061 (27 Feb 2026), effective 1 Mar 2026 (<https://nsearchives.nseindia.in/content/circulars/FA73061.pdf>): per ₹ crore per side, including ₹0.01 IPFT, cash 307 (0.00307%), futures 183 (0.00183%), options 3,553 on premium (0.03553%). The circular splits cash into ₹306.99 transaction charge plus ₹0.01 IPFT and is silent on GST. Zerodha's support page lists IPFT as ₹0.01 per crore plus 18% GST and shows it inside the exchange line, so GST applies to the sum; this is a broker statement, not an NSE one. The difference is 18% of ₹0.01 per crore, about ₹0.002 per crore.
 
 ### Intraday differs on three lines
 
