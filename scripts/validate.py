@@ -14,6 +14,7 @@ NAME_RE = re.compile(r"^[a-z0-9]+(-[a-z0-9]+)*$")
 LINK_RE = re.compile(r"\[[^\]]*\]\(([^)\s]+)\)")
 WRITE_TOOLS = {"Bash", "Write", "Edit", "NotebookEdit", "MultiEdit"}
 MAX_NAME, MAX_DESC = 64, 1024
+MAX_COMPAT = 500
 STALE_DAYS = 180
 
 errors = []
@@ -35,9 +36,12 @@ def frontmatter(path):
         return {}
     fields = {}
     for line in text[4:end].splitlines():
-        m = re.match(r"^\s*([A-Za-z_-]+):\s*(.*)$", line)
-        if m and m.group(1) not in fields:
-            fields[m.group(1)] = m.group(2).strip().strip('"')
+        m = re.match(r"^(\s*)([A-Za-z_-]+):\s*(.*)$", line)
+        if m and m.group(2) not in fields:
+            raw = m.group(3).strip()
+            if not m.group(1) and m.group(2) in ("description", "compatibility") and raw and raw[0] not in "\"'|>" and re.search(r": | #", raw):
+                err(path, f"{m.group(2)} is an unquoted YAML scalar containing ': ' or ' #'; quote it")
+            fields[m.group(2)] = raw.strip('"')
     return fields
 
 
@@ -47,6 +51,8 @@ def check_name_desc(path, fields, expected_name):
         err(path, f"invalid name {name!r}")
     if name != expected_name:
         err(path, f"name {name!r} does not match file/dir {expected_name!r}")
+    if len(fields.get("compatibility", "")) > MAX_COMPAT:
+        err(path, f"compatibility is {len(fields['compatibility'])} chars (max {MAX_COMPAT})")
     if not desc:
         err(path, "empty description")
     elif len(desc) > MAX_DESC:

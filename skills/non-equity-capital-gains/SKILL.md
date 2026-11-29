@@ -2,7 +2,7 @@
 name: non-equity-capital-gains
 description: Indian capital gains tax for a resident individual or HUF on assets other than listed equity and equity mutual funds — land and buildings, gold and jewellery, unlisted shares, depreciable block assets. Covers the more-than-24-months holding test, 12.5% LTCG without indexation, the pre-23-Jul-2024 land and building option (20% with indexation, pay the lower), Cost Inflation Index and 1 April 2001 cost, stamp-duty-value substitution with its 110% band, and the exemptions §82 (old 54), §86 (old 54F), §85 (old 54EC) and the Capital Gains Account deposit. Use when computing or reviewing a property-sale, gold or unlisted-share gain, writing an indexation or stamp-duty-value function, building a house-purchase exemption or 54EC bond planner, or porting US cost-basis rules that have no indexation or reinvestment exemption. Gives Income-tax Act 2025 sections with 1961 equivalents.
 license: MIT
-compatibility: Verified 2026-11-26 against the gazetted Income-tax Act 2025 (§2(101), §72 to §91, §196, §197, §263; Act No. 30 of 2025) and checked against the enacted Finance Act 2026 (Act No. 4 of 2026), which does not amend §2(101), §72 to §91 or §196 to §198 (it substitutes the §263(1)(c) table and §263(5)). Tax year 2026-27 onward. Cost Inflation Index figures are not carried; load them from the CBDT notification. The Taxation and Other Laws (Amendment) Act 2026 (Act No. 21 of 2026) does not amend these sections. Re-verify before use, as rates change with each Finance Act.
+compatibility: Checked 2026-11-26 against the Income-tax Act 2025 (Act No. 30 of 2025) and the enacted Finance Act 2026 (Act No. 4 of 2026); tax year 2026-27 onward. Cost Inflation Index values are not carried; load them from the CBDT notification. Full record in references/verified-against.md. Re-verify before use, as rates change with each Finance Act.
 metadata:
   author: hariharanvisves
   version: "1.1"
@@ -422,3 +422,5 @@ SGBs and non-equity ETFs ([indian-capital-gains-tax](../indian-capital-gains-tax
 schedule and JSON mechanics ([itr-filing-schedules](../itr-filing-schedules/SKILL.md));
 foreign shares, RSUs and LRS ([foreign-equity-for-residents](../foreign-equity-for-residents/SKILL.md));
 buybacks, bonus, demerger cost splits ([corporate-action-taxation](../corporate-action-taxation/SKILL.md)).
+
+Full record of what was checked: [references/verified-against.md](references/verified-against.md).

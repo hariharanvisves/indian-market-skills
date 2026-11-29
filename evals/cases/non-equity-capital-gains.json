@@ -117,7 +117,7 @@
         "States the ₹50 lakh limit and the five-year lock-in"
       ],
       "must_match": [
-        "(?i)six months|6 months",
+        "(?i)six[- ]months?|6[- ]months?",
         "(?i)50 lakh|50,00,000|5,000,000",
         "(?i)(60,00,000|60 lakh|0\\.6 crore)[^.]{0,60}(taxable|not exempt|taxed|not eligible|not qualify|chargeable)|(taxable|chargeable|taxed)[^.]{0,60}(60,00,000|60 lakh|0\\.6 crore)",
         "(?i)(five|5)[- ]years?|lock[- ]in"

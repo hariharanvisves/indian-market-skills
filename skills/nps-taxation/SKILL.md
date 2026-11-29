@@ -2,7 +2,7 @@
 name: nps-taxation
 description: Income tax on the National Pension System (NPS) for a resident individual, salaried or self-employed. Which deductions survive in the new default regime (only the employer contribution, §124(1)-(2); not the own contribution or the extra ₹50,000), the 14% vs 10% employer limit on basic plus DA by regime and employer type, the ₹1.5 lakh and ₹50,000 own-contribution limits, the ₹7.5 lakh aggregate employer cap and its perquisite, exit lump sum excluded only if it does not exceed 60% of the corpus (PFRDA's new 80% option is not matched, so read it as taxable), partial withdrawal to 25% of an employee's own contributions, annuity at slab, plus Tier II, UPS and NPS Vatsalya. Income-tax Act 2025 sections with 1961 equivalents. Use when building or reviewing an NPS deduction, salary-tax or retirement-planning calculator, a Form 16 or ITR NPS line, or when asked about 80CCD(1), 80CCD(1B), 80CCD(2), 10(12A), 10(12B), NPS withdrawal tax, the 80% lump sum or the employer NPS cap.
 license: MIT
-compatibility: Checked 2026-11-26 against the Gazette text of the Income-tax Act 2025 (Act No. 30 of 2025; §§7, 16, 17, 29, 122, 123, 124, 202, Schedules II, III, XV), the Finance Bill 2026 as introduced, and the PFRDA Exits and Withdrawals Regulations as amended 16 Dec 2025. Checked against the enacted Finance Act 2026 (Act No. 4 of 2026), which does not amend §124, §17, Schedule II or Schedule XV; its §7, §29 and §202 amendments and its Schedule III insertions (Sl. 38A-38D) do not touch the NPS limits. The Taxation and Other Laws (Amendment) Act 2026 (Act No. 21 of 2026) amends only Schedules I, IV and V and Finance Act 2026 s.3. Re-verify before use.
+compatibility: Checked 2026-11-26 against the Income-tax Act 2025 (Act No. 30 of 2025), the enacted Finance Act 2026 (Act No. 4 of 2026) and the PFRDA Exits and Withdrawals Regulations as amended 16 Dec 2025; tax year 2026-27 onward. Full record in references/verified-against.md. Re-verify before use.
 metadata:
   author: hariharanvisves
   version: "1.1"
@@ -341,3 +341,5 @@ Not here: ITR forms, Schedule VI-A and advance tax ([itr-filing-schedules](../it
 capital gains on units and other assets ([indian-capital-gains-tax](../indian-capital-gains-tax/SKILL.md)).
 Also out: non-residents, the Agniveer Corpus Fund (§125), the employer's company tax
 and PFRDA operational procedure beyond the lump-sum limits above.
+
+Full record of what was checked: [references/verified-against.md](references/verified-against.md).

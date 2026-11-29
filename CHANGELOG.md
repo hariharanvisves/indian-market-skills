@@ -1,5 +1,15 @@
 # Changelog
 
+## 1.4.2 — 2026-11-29
+
+### Fixed
+- `indian-broker-api-safety`: the description had an unquoted `: `, so its YAML frontmatter did not parse. Reworded.
+- `non-equity-capital-gains` and `nps-taxation`: `compatibility` was over the 500-character limit. Shortened; the full record is in each skill's `references/verified-against.md`.
+- Eval check for `non-equity-capital-gains` case 5 rejected "six-month".
+
+### Changed
+- `scripts/validate.py` rejects an unquoted `: ` or ` #` in a description or compatibility value, and compatibility over 500 characters.
+
 ## 1.4.1 — 2026-11-29
 
 ### Changed
