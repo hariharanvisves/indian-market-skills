@@ -253,14 +253,15 @@ They cause silent errors that push results the wrong way:
   (9 skills) or a corrected check (17 evals). The last full run, on 2026-11-26,
   passed 118 of 124. All six misses were checks that rejected a correct answer;
   the checks were fixed and all 124 saved answers now pass.
-- **With vs without the plugin.** In a side-by-side run on Sonnet, the same agent passed
-  **103 of 103** evals with the plugin and **84 of 103** without it. That was
-  after one check that misread a correct answer was fixed. Both runs start in an
-  empty folder, so the baseline can't read the skills from disk. Plugins the
-  user has installed globally still load in both runs, so the baseline is not a
-  bare model. The misses
-  without the plugin cluster in statement formats, data pitfalls, MF scheme
-  matching, survivorship and foreign equity.
+- **With vs without the plugin.** In a side-by-side run on Sonnet on 2026-11-26, the
+  same agent passed **119 of 124** evals with the plugin and **96 of 124** without it.
+  All five misses with the plugin were checks that rejected a correct answer; after
+  fixing them, it passes 124 of 124 and the baseline still passes 96. Both runs start
+  in an empty folder, and `run_evals.py` turns off any installed copy of this plugin,
+  so the baseline never sees the skills. Other plugins the user has installed still
+  load in both runs, so the baseline is not a bare model. The misses without the
+  plugin cluster in non-equity capital gains, order sizing, statement formats, MF
+  scheme matching and data pitfalls.
 
 Rates change with each Finance Act and exchange circular. Load them from a dated
 table in your own code, and re-check before relying on any figure here.

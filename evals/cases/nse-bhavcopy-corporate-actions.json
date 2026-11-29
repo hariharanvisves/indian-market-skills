@@ -51,7 +51,7 @@
         "(?i)strictly before|<\\s*`?ex|before the ex[- ]date"
       ],
       "must_not_match": [
-        "(?i)\\buse\\s*`?<="
+        "(?i)(?<!if you )(?<!if we )\\buse\\s*`?<="
       ]
     },
     {

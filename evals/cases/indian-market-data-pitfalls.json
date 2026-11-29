@@ -84,7 +84,7 @@
       ],
       "must_match": [
         "(?i)allot",
-        "(?i)uniform|same (amount|offset|shift|sign and size)"
+        "(?i)uniform|same (amount|offset|shift|sign and size)|every (row|date|record)[^.\\n]{0,40}\\bexactly (one|1) day"
       ],
       "must_not_match": [
         "(?i)^\\W*yes\\b"

@@ -6,6 +6,8 @@ Usage:
                                 [--timeout SECONDS] [--out DIR]
 
 --baseline runs without this plugin loaded, which shows how much each skill adds.
+A user-scope install of the plugin is disabled in both modes, so the baseline never
+sees it and the plugin run sees only this checkout.
 Each call runs in an empty directory, so the model cannot read the skills from the repo.
 --out saves every answer to DIR/<skill>-<id>.<pass|fail>.md for review.
 Each eval is one `claude -p` call, so a full run costs tokens.
@@ -23,8 +25,15 @@ ROOT = Path(__file__).resolve().parent.parent
 CASES = ROOT / "evals" / "cases"
 
 
+def installed_plugin_id():
+    plugin = json.loads((ROOT / ".claude-plugin" / "plugin.json").read_text())["name"]
+    market = json.loads((ROOT / ".claude-plugin" / "marketplace.json").read_text())["name"]
+    return f"{plugin}@{market}"
+
+
 def ask(prompt, baseline, model, timeout):
-    cmd = ["claude", "-p", prompt, "--output-format", "text"]
+    cmd = ["claude", "-p", prompt, "--output-format", "text",
+           "--settings", json.dumps({"enabledPlugins": {installed_plugin_id(): False}})]
     if not baseline:
         cmd += ["--plugin-dir", str(ROOT)]
     if model:

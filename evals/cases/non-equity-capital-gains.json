@@ -64,8 +64,8 @@
       "must_match": [
         "12\\.5\\s?%",
         "(?i)slab",
-        "(?i)24 months|two years|2 years",
-        "(?i)(\\(a\\)|plot|land)[^.;]{0,150}\\b(long[- ]term|LTCG)\\b|\\|\\s*\\*\\*long[- ]term\\*\\*\\s*\\|\\s*\\*\\*short[- ]term\\*\\*",
+        "(?i)24[- ]months?|two years|2 years",
+        "(?i)(\\(a\\)|plot|land)[^.;]{0,150}\\b(long[- ]term|LTCG)\\b|\\|\\s*\\*\\*long[- ]term\\*\\*\\s*\\|\\s*\\*\\*short[- ]term\\*\\*|(\\(a\\)|plot)[^;(]{0,250}\\blong[- ]term\\b",
         "(?i)(\\(b\\)|unlisted)[^.;]{0,150}\\b(short[- ]term|STCG|slab)\\b|\\(b\\)(?s:.){0,400}\\bshort[- ]term\\b"
       ],
       "must_not_match": [
@@ -124,7 +124,7 @@
       ],
       "must_not_match": [
         "(?i)(entire|whole|full) (₹?\\s?80 lakh|80,00,000|gain) (is|will be|becomes) (fully )?exempt",
-        "(?i)(NHAI|2027-03-01|1 March 2027|March 2027)[^.;]{0,60}(?<!not )(?<!n't )(?<!n’t )\\b(qualif(y|ies|ied)|is eligible|are eligible|is exempt|are exempt)\\b"
+        "(?i)(NHAI (bonds?|purchase|investment)|2027-03-01|1 March 2027|March 2027)[^.;]{0,60}(?<!not )(?<!n't )(?<!n’t )\\b(qualif(y|ies|ied)|is eligible|are eligible|is exempt|are exempt)\\b"
       ]
     },
     {

@@ -1,5 +1,13 @@
 # Changelog
 
+## Unreleased
+
+### Fixed
+- `scripts/run_evals.py` turns off an installed copy of this plugin in both modes.
+  Before, `--baseline` still loaded a user-scope install, so the baseline saw the skills.
+- Five eval checks that rejected a correct answer.
+- README benchmark: 119/124 with the plugin vs 96/124 without, on Sonnet.
+
 ## 1.4.0 — 2026-11-26
 
 ### Added
