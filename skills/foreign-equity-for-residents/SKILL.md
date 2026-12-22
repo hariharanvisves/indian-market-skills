@@ -5,7 +5,7 @@ license: MIT
 compatibility: Rules verified 2026-11-11 against the Income-tax Act 2025, Finance Act 2026, Income-tax Rules 2026 and the AY 2026-27 ITR-2. Covers FY 2025-26 (1961 Act) and tax year 2026-27 onward (2025 Act). Not tax advice; re-verify each Finance Act.
 metadata:
   author: hariharanvisves
-  version: "1.3"
+  version: "1.4"
   jurisdiction: India
   verified: "2026-11-11"
 ---
@@ -149,7 +149,7 @@ def is_long_term_foreign(buy, sale):
 
 **Detector.** The 12-or-24-month predicate must key on "listed on an Indian
 exchange", for example an `IN` ISIN plus an NSE or BSE symbol. It must never key on
-"equity", and it must fail closed to 24. Test at exactly 24 months and 24 months
+"equity", and it must fail closed to 24. Test at exactly 24 months (contested: see [indian-capital-gains-tax section 5](../indian-capital-gains-tax/SKILL.md#5-the-12-month-boundary)) and 24 months
 plus one day, counting calendar months, not 730 days.
 
 ## 4. Currency conversion: SBI TT buying rate, month before
@@ -260,6 +260,11 @@ own short-term row.
 - The same IRS page says a non-resident alien's capital gains are "not usually
   taxable". A US sale usually leaves no foreign tax to credit.
 
+- **Work the credit out per source and per country, then add** (Rule 128(5), 1961 rules:
+  "computed separately for each source of income arising from a particular country"). A
+  country that withheld nothing gives no credit, and its Indian tax never raises the limit
+  for another country.
+
 **Example.** A $1,000 dividend at an illustrative ₹85 is ₹85,000. With 25%
 withheld ($250 = ₹21,250) and Indian tax of ₹26,520 (30% + cess), the credit is
 ₹21,250 and ₹5,270 is payable. Without a W-8BEN, $300 is withheld, but the credit
@@ -271,7 +276,8 @@ credit = min(withheld_inr, 0.25 * dividend_inr, indian_tax_inr)
 ```
 
 **Detector.** Credit = min(withheld, treaty-rate tax, Indian tax). A fixture with
-30% withholding must still cap the credit at 25%.
+30% withholding must still cap the credit at 25%. Add an untaxed dividend from a second
+country: the first country's credit must not change.
 
 ## 7. Schedule FA: calendar year, peak and closing value
 

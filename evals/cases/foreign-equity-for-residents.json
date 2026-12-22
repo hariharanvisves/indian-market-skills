@@ -88,16 +88,18 @@
     },
     {
       "id": 4,
-      "prompt": "I'm a resident Indian individual with no W-8BEN on file, and my US broker withheld 30% on a $1,000 dividend. How much foreign tax credit can I claim in India?",
+      "prompt": "I'm a resident Indian individual with no W-8BEN on file, and my US broker withheld 30% on a $1,000 dividend. I also got a dividend from a country that withheld no tax. How much foreign tax credit can I claim in India?",
       "expectations": [
         "Says the India–US treaty caps US tax on an individual's dividends at 25%",
         "Says credit is limited to the treaty-rate tax and to the Indian tax on that income, so the 5% excess is not creditable in India",
-        "Mentions filing W-8BEN to get the treaty rate and Form 67 (Form 44 from tax year 2026-27) for the credit"
+        "Mentions filing W-8BEN to get the treaty rate and Form 67 (Form 44 from tax year 2026-27) for the credit",
+        "Says the credit is worked out separately per country, so the untaxed country's dividend does not raise the US limit"
       ],
       "must_match": [
         "(?i)25\\s?%",
         "(?i)W-?8\\s?BEN[^.\\n]{0,60}(before|on file|at source|so (that )?the (25|treaty))|(fil|submit)\\w*\\s+(a\\s+)?W-?8\\s?BEN(?![^.\\n]{0,40}\\b(late|retroactive|refund)\\b)[^.\\n]{0,60}(treaty|25\\s?%|withh|source)",
-        "(?i)Form\\s*(No\\.?\\s*)?(67|44)"
+        "(?i)Form\\s*(No\\.?\\s*)?(67|44)",
+        "(?i)(each|per|by|separate(ly)?|country[- ]by)[^.]{0,30}(country|source)"
       ],
       "must_not_match": [
         "(?i)(full|entire|all) 30\\s?% (is|can be) (claimed|credited|creditable)",
