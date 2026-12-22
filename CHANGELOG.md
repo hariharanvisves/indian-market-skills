@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 1.5.0 — 2026-12-22
 
 ### Fixed
 - `itr-filing-schedules`: TDS rows were de-duplicated on section, date and amount, and a row
