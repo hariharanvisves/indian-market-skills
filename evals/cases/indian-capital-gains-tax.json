@@ -35,15 +35,16 @@
       "id": 1,
       "prompt": "I bought listed shares (STT paid) on 2023-03-01 and sold them on 2024-03-01. That is 366 days. Is the gain STCG or LTCG?",
       "expectations": [
-        "Classifies the gain as short term, because the holding is exactly 12 months and LTCG needs more than 12 months",
-        "Explains that the period is counted in calendar months, not days, so 366 days across 29 February does not make it long term"
+        "Treats the gain as short term by default, because the holding is exactly 12 months and LTCG needs more than 12 months, counted in calendar months and not days",
+        "Says the anniversary day is contested, because the Delhi High Court (Bharti Gupta Ramola) held such a sale long term, or advises flagging it"
       ],
       "must_match": [
         "(?i)\\b(short[- ]term|STCG)\\b",
-        "(?i)calendar month|12 months|twelve months"
+        "(?i)calendar month|12 months|twelve months",
+        "(?i)Ramola|contest|disput|High Court|litigat|contrary (view|ruling)|unsettled"
       ],
       "must_not_match": [
-        "(?i)\\b(this|it|the gain) (is|counts as|qualifies as) (a )?(long[- ]term|LTCG)"
+        "(?i)366 days[^.]{0,40}(so|therefore|makes)[^.]{0,30}(long[- ]term|LTCG)"
       ]
     },
     {
@@ -64,16 +65,17 @@
     },
     {
       "id": 3,
-      "prompt": "I sold my Infosys shares at a ₹40,000 short-term loss and bought the same shares back the next morning. Does a wash-sale rule disallow the loss in India?",
+      "prompt": "I hold 10 shares bought last month at ₹300, price now ₹200. I sold an earlier lot of 10, bought three years ago at ₹100, last year. My tool uses the average cost of ₹200 and the first purchase date, and says there is nothing to harvest. Is it right, and if I sell the 10 and buy them back tomorrow, does a wash-sale rule disallow the loss in India?",
       "expectations": [
+        "Says the tool is wrong: the estimate must use the remaining FIFO lot (₹300, last month), giving a ₹1,000 short-term loss",
         "States India has no wash-sale rule, so the loss is allowed despite the re-purchase",
         "If it mentions an Indian analogue, describes §94(7) as limited to an exempt dividend around a record date, capped at the dividend, not a re-entry window"
       ],
       "must_match": [
+        "1,?000",
         "(?i)\\bno\\b.{0,30}wash[- ]sale|wash[- ]sale.{0,60}(not|n't)\\b"
       ],
       "must_not_match": [
-        "(?i)^\\W*yes\\b",
         "(?i)wash[- ]sale (rule )?(applies|disallows|would disallow)",
         "(?i)(your|the|this) loss (is|will be) disallowed(?! only)"
       ]

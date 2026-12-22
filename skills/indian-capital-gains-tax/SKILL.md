@@ -2,10 +2,10 @@
 name: indian-capital-gains-tax
 description: Indian capital gains tax on listed equity and equity mutual funds — §111A STCG (20%) and §112A LTCG (12.5%) rates, the more-than-12-months boundary counted in calendar months, the annual ₹1.25 lakh 112A exemption, 31-Jan-2018 grandfathering, asymmetric STCL/LTCL set-off and 8-year carry-forward. Use when computing or reviewing STCG/LTCG, classifying a lot as short or long term, writing a holding-period or add_months function, building tax-loss harvesting, or porting US tax code (India has no wash-sale rule and no loss deduction against salary), even if the user only says "capital gains" or "tax harvesting". Also covers SGBs, debt funds, non-equity ETFs, ELSS, crypto/VDA and fail-closed classification.
 license: MIT
-compatibility: Rates verified 2026-11-11 against the Income-tax Act 2025 (§196, §198) and the Finance Act 2026, for AY 2026-27 and tax year 2026-27; re-verify before use, as they change with each Finance Act.
+compatibility: Rates verified 2026-11-11 (sections 3 to 5, 7 and 9 on 2026-12-22) against the Income-tax Act 2025 (§196, §198) and the Finance Act 2026, for AY 2026-27 and tax year 2026-27; re-verify before use, as they change with each Finance Act.
 metadata:
   author: hariharanvisves
-  version: "1.4"
+  version: "1.5"
   verified: "2026-11-11"
   jurisdiction: India
 ---
@@ -20,17 +20,20 @@ traps that route an asset into the wrong regime.
 ## Core rules
 
 1. **Long term means more than 12 months in calendar months**, so exactly 12 months is
-   short term: `sale > add_months(buy, 12)`, never a day count ([section 5](#5-the-12-month-boundary)).
+   short term by default: `sale > add_months(buy, 12)`, never a day count. A sale on the
+   anniversary itself is contested, so flag it ([section 5](#5-the-12-month-boundary)).
 2. **Listed equity, STT paid:** STCG **20%** (§111A), LTCG **12.5%** (§112A), annual
    exemption **₹1,25,000** on aggregate LTCG only. Key the rate to the **sale date** ([section 1](#1-rates-listed-equity-and-equity-oriented-mutual-funds-stt-paid)).
 3. **No wash-sale rule.** A same-day sell and re-buy keeps the loss. Port §94(7) as a cap at the exempt dividend received, applied only when that dividend is exempt, never a re-entry window ([section 3](#3-the-four-rules-that-differ-from-us-law)).
 4. **No capital loss reaches salary or any ordinary income.**
 5. **Set-off is asymmetric:** STCL offsets STCG and LTCG; LTCL offsets LTCG only.
+   Which gain an STCL absorbs first is a choice, not law ([section 4](#4-correct-computation-order)).
 6. **Carry-forward is 8 years**, per bucket, and only if the return was filed by the due date.
 7. **The exemption applies after set-off**, to the LTCG that survives ([section 4](#4-correct-computation-order)).
 8. **Grandfathering is `max(cost, min(fmv_31_jan_2018, sale))`**, never `max(cost, fmv)` ([section 6](#6-section-112a-grandfathering-a-two-level-rule)).
 9. **STT is never deductible** in a gain computation; brokerage is not barred.
 10. **Unknown asset class routes to slab**, not §112A; VDA is a separate 30% regime ([sections 7](#7-asset-class-traps) and [8](#8-crypto--vda-is-a-different-regime-entirely)).
+11. **A sale takes the oldest remaining lots first**, per account, in estimates too ([section 9](#9-estimates-use-the-remaining-fifo-lots)).
 
 ## 1. Rates: listed equity and equity-oriented mutual funds, STT paid
 
@@ -101,6 +104,10 @@ offsets capital gains, or it waits. Porting the US deduction understates tax.
 
 **Detector.** Any path from a capital-loss bucket to salary or total income.
 
+The reverse is allowed. A same-year house-property loss (old regime, up to ₹2,00,000) or
+non-speculative business loss can reduce capital gains, special-rate gains included (§109(1);
+[itr-filing-schedules section 4](../itr-filing-schedules/SKILL.md)).
+
 ### 3.3 The set-off is asymmetric
 
 | Loss | May offset |
@@ -130,7 +137,7 @@ and read an on-time-filing flag; one pooled bucket or no expiry is a defect.
 
 ```
 1. LTCL  -> LTCG only
-2. STCL  -> STCG first, then any surviving LTCG
+2. STCL  -> any gain left, STCG or LTCG; pick the split with the lowest tax
 3. Apply the s.112A exemption to the LTCG that SURVIVES set-off
    (a loss cannot consume the exemption)
 4. Carry forward the remainder, by bucket, for 8 years
@@ -161,6 +168,19 @@ cg_tax(0, 30_000, stcl=50_000)       # (0.0, 0, 20000): STCL absorbed by LTCG, r
 A per-trade exemption would give ₹0 on the first call. Pooling the LTCL into
 STCG would give ₹20,000 instead of ₹60,000 on the second.
 
+**The STCL order is a choice.** §108(2)(a) sets an STCL against "any other capital asset"
+and gives no order. The sketch takes STCG first, which is lowest for 20% against 12.5%. A
+slab-rate STCG taxed at 5%, or a gain the basic exemption already covers, can reverse that,
+so compute the tax for each lawful split. Current-year losses still come before
+brought-forward ones.
+
+**Unused basic exemption reduces equity gains.** For a resident individual or HUF whose
+other income is below the basic exemption, the shortfall comes off the §111A gain
+(§196(2)) and the §112A gain (§198(3)). Chapter VI-A deductions never reduce these gains
+(§196(4), §198(6)), and the §87A rebate is not allowed against §112A tax (§198(7), §156).
+**Detector.** A resident whose only income is a ₹3,00,000 §111A gain owes nothing in the
+new regime (₹4,00,000 exemption); a non-resident owes 20% of it.
+
 **STT is not deductible** in computing capital gains: not as cost, not as a
 transfer expense (§72(3)(b), §76(4) of the 2025 Act; proviso to §48 in 1961
 numbering). A parser that subtracts STT from sale consideration, or adds it to
@@ -176,6 +196,18 @@ month under the General Clauses Act). A lot held **exactly 12 months is short
 term**: bought 2025-01-10, sold 2026-01-10 is STCG; sold 2026-01-11 is LTCG. The
 predicate is `sale_date > add_months(buy_date, 12)`, not `>=`, and not a day
 count.
+
+- **The anniversary day is contested.** In [*Bharti Gupta Ramola v. CIT*](https://indiankanoon.org/doc/104529808/)
+  (Delhi High Court, 12 Apr 2012) units bought 29 Sep 2004 and sold 29 Sep 2005 were long
+  term, because the day of purchase counts. ITAT Mumbai
+  [followed it](https://indiankanoon.org/doc/2490147/) on 14 Aug 2024 for listed shares. Keep
+  short term as the cautious default, flag the lot, show the tax both ways and suggest
+  selling a day later. The same applies to a 24-month asset.
+- **Use the contract-note (trade) date at both ends**, not settlement (CBDT Circular 704,
+  28 Apr 1995).
+- **Derive the term from dates; never ask the user for it.** For a gift or inheritance ask
+  for the previous owner's date and cost, because both carry over (§2(101)(c)(B)(I), §73(1)
+  Table Sl. 1; 1961 §2(42A) Expl. 1, §49(1)).
 
 ```python
 from dateutil.relativedelta import relativedelta
@@ -238,7 +270,7 @@ asset a 12.5% rate and the exemption; slab is the taxpayer-unfavourable, and
 therefore safe, direction, and an unclassified row stays visible.
 **Detector.** Read the classifier's default branch; it must return slab.
 
-**Sovereign gold bonds.** Redemption at RBI maturity is exempt only for an individual who held from original issue till maturity (§70(1)(x) of the 2025 Act as substituted by the Finance Act 2026, from 1 April 2026; §47(viic) in 1961 numbering); earlier redemptions by any individual were exempt. A secondary-market buyer's redemption, or an early redemption, is taxable. Omit exempt redemptions upstream (no zero row) and fail loudly if one reaches the schedule writer. A market sale is a §112 gain with no §112A exemption, and an SGB fund is a mutual fund with no exemption. Check for an SGB before any gold-matching regex. Read [references/sgb-and-debt-funds.md](references/sgb-and-debt-funds.md) when classifying an SGB, its coupon base or tranche symbol.
+**Sovereign gold bonds.** Redemption at RBI maturity is exempt only for an individual who held from original issue till maturity (§70(1)(x) of the 2025 Act as substituted by s.43 of the Finance Act 2026, Act No. 4 of 2026, from 1 April 2026; §47(viic) in 1961 numbering); earlier redemptions by any individual were exempt. A secondary-market buyer's redemption, or an early redemption, is taxable. Omit exempt redemptions upstream (no zero row) and fail loudly if one reaches the schedule writer. A market sale is a §112 gain with no §112A exemption, and an SGB fund is a mutual fund with no exemption. Check for an SGB before any gold-matching regex. Read [references/sgb-and-debt-funds.md](references/sgb-and-debt-funds.md) when classifying an SGB, its coupon base or tranche symbol.
 
 **Debt mutual funds** (*specified mutual fund*, §76(5)(b) of the 2025 Act: more than 65% debt/money-market; §50AA in 1961 numbering, whose definition differed before 1 Apr 2026): units bought **on or after 1 April 2023** are taxed at slab whatever the holding period, while units bought before 1 Apr 2023 keep a long-term path; route on the **purchase** date. Read the same reference for the 1 April 2026 definition change and fund-of-funds ordering. An unknown MF sub-category must reject (fail closed), never default to equity.
 
@@ -254,6 +286,15 @@ treatment or exemption, as above. Their cost, FX conversion and disclosure: [for
 a locked lot. Filter harvest candidates by lock-in, or the plan recommends sales
 the platform will reject.
 
+**ETFs: use NSE's list, not the name.** The `ETF Underlying` column of
+[eq_etfseclist.csv](https://nsearchives.nseindia.com/content/equities/eq_etfseclist.csv) says
+EQUITY, DEBT, COMMODITY, GLOBAL INDICES or Hybrid. Look up by ISIN or symbol, and treat an
+ETF not on the list as unknown. Only EQUITY is a candidate for §112A; the column is not
+proof that the fund meets the equity-oriented test (§198(8)).
+
+**Store the exact asset kind**, not only the tax class it mapped to. A saved "slab" or
+"long term" cannot be re-checked when a rule or the classifier changes (engineering).
+
 **Realised rows must be per lot.** Emit one row per sold lot with its own buy
 date and gain type. A "MIXED" or multi-lot aggregate with a null purchase date
 cannot be placed in a schedule, and hides lots that straddle the 12-month
@@ -266,10 +307,27 @@ set-off of any kind and no carry-forward**. Every offsetting, harvesting and
 carry-forward concept above is inapplicable. A skill or script written for crypto
 tax-loss harvesting has **no valid use** on Indian VDA holdings.
 
+## 9. Estimates use the remaining FIFO lots
+
+**Rule.** A harvesting suggestion, "sell now" tax or what-if must use the lots **still held**
+after earlier sales, oldest first, each with its own cost and date. For demat holdings FIFO
+is the statutory basis (§67(7)(c); 1961 §45(2A)), applied to each account separately (CBDT
+Circular 768, para 5). Mutual-fund units go per folio:
+[mf-scheme-matching section 9](../mf-scheme-matching/SKILL.md).
+
+**Why.** Average cost with the first purchase date mixes a sold lot's age with a new lot's
+price. It can offer a loss that the sale would not realise.
+
+**Detector.** `avgCost` or `firstBuyDate` in a sell estimate. Buy 10 at ₹100 (three years
+ago), sell those 10, buy 10 at ₹300 (last month), price now ₹200: the estimate must be a
+₹1,000 short-term loss.
+
 ## Verifying an implementation
 
 - **Boundary-test the holding period** on the 12-month anniversary and the day
   after, including a window that spans 29 February.
+- **On the anniversary itself**, assert short term plus a "contested" flag (§5).
+- **Test the STCL split** with a slab-rate STCG at 5% beside a 12.5% LTCG (§4).
 - **Test the exemption with two trades**, not one: a single-trade fixture passes
   with per-trade exemption logic that would understate tax by the trade count.
 - **Test a sale spanning 2024-07-23** and assert the rate follows the sale date.
