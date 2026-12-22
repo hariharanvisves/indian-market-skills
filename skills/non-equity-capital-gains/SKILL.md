@@ -5,7 +5,7 @@ license: MIT
 compatibility: Checked 2026-11-26 against the Income-tax Act 2025 (Act No. 30 of 2025) and the enacted Finance Act 2026 (Act No. 4 of 2026); tax year 2026-27 onward. Cost Inflation Index values are not carried; load them from the CBDT notification. Full record in references/verified-against.md. Re-verify before use, as rates change with each Finance Act.
 metadata:
   author: hariharanvisves
-  version: "1.1"
+  version: "1.2"
   verified: "2026-11-26"
   jurisdiction: India
 ---
@@ -20,7 +20,7 @@ decide those four.
 
 ## Core rules
 
-1. **Long term means more than 24 months** for land, buildings, gold, jewellery and unlisted shares. Exactly 24 months is short term ([section 1](#1-asset-classes-and-the-holding-period)).
+1. **Long term means more than 24 months** for land, buildings, gold, jewellery and unlisted shares. Exactly 24 months is short term by default, but contested ([section 1](#1-asset-classes-and-the-holding-period)).
 2. **Long-term rate is 12.5% with no indexation** (§197). A short-term gain on these assets is taxed at slab rates; the §196 equity rate is not theirs ([section 2](#2-rates)).
 3. **Land or building acquired before 2024-07-23, held by a resident individual or HUF: tax is the lower of** 12.5% without indexation and 20% with indexation. No other asset and no other holder gets the option ([section 2](#2-rates)).
 4. **Indexed cost = cost x CII(transfer year) / CII(later of first year held and 2001-02).** Transfer expenses are never indexed ([section 3](#3-indexation-and-cost)).
@@ -49,6 +49,7 @@ months"; §2(101)(b) shortens that to 12 months only for listed securities, UTI
 units, equity-oriented fund units and zero-coupon bonds. Count calendar months with the
 same strict `sale > buy + n months` predicate as listed equity
 ([indian-capital-gains-tax section 5](../indian-capital-gains-tax/SKILL.md#5-the-12-month-boundary)); only `n` changes to 24.
+A sale on the anniversary itself is contested there, so flag it.
 A gift, will or inheritance keeps the previous owner's cost and holding period
 (§73 Table Sl. 1, §2(101)(c)(B)(I)).
 
@@ -148,6 +149,9 @@ per-year-bought without comparing both taxes.
   index is specified under §72(8)(a) by S.O. 3889(E) of 15 Jul 2026. Earlier years stay
   under the 1961 notifications (S.O. 1790(E) of 5 Jun 2017 and its amendments), which
   §536(2)(j) of the 2025 Act keeps in force.
+  To check a table, the hidden `DropDownValues` sheet of the Department's
+  [AY 2026-27 ITR-2 Excel utility](https://www.incometax.gov.in/iec/foportal/sites/default/files/2026-11/ITR2_AY_26-27_V1.5.zip)
+  (V1.5, column DH) lists the index for 2001-02 to 2025-26.
   The year is the **financial year** (1 April to 31 March), so a January
   purchase belongs to the year that began the previous April.
 - **Indexed cost of acquisition** = cost x CII(transfer year) / CII(first year held by

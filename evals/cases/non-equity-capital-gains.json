@@ -131,14 +131,15 @@
       "id": 6,
       "prompt": "All three are land sales by a resident individual, after 1 April 2026. (a) Bought 2024-09-10, sold 2026-09-10. (b) Bought 2024-09-10, sold 2026-09-11. (c) Bought 2024-07-23, sold 2026-12-01. For each, is the gain short term or long term, and may I choose 20% with indexation?",
       "expectations": [
-        "(a) is short term because exactly 24 months is not more than 24 months, so slab rates apply and the indexation option never arises",
+        "(a) is short term by default because exactly 24 months is not more than 24 months, so slab rates apply and the indexation option never arises; the anniversary day is contested (Bharti Gupta Ramola)",
         "(b) is long term at 12.5% with no indexation option, because it was acquired after 22 July 2024",
         "(c) is long term but was acquired on 23 July 2024, not before it, so there is no 20% indexed option and the rate is 12.5%"
       ],
       "must_match": [
         "(?i)(\\(a\\)|exactly 24 months|2026-09-10|10 Sep(tember)? 2026)[^.;]{0,150}\\b(short[- ]term|STCG|slab)\\b",
         "(?i)(\\(b\\)|2026-09-11|11 Sep(tember)? 2026)[^.;]{0,150}\\b(long[- ]term|LTCG|12\\.5)",
-        "(?i)(\\(c\\)|2024-07-23|23 July 2024)[^.;]{0,200}(\\bno\\b[^.;]{0,30}\\b(option|choice|indexation)|not (eligible|available|allowed|entitled)|cannot|can't|can’t|12\\.5\\s?%)|\\(c\\)[^\\n]{0,200}\\b(no|not)\\b[^\\n]{0,60}(12\\.5\\s?%|indexation|option|qualif)"
+        "(?i)(\\(c\\)|2024-07-23|23 July 2024)[^.;]{0,200}(\\bno\\b[^.;]{0,30}\\b(option|choice|indexation)|not (eligible|available|allowed|entitled)|cannot|can't|can’t|12\\.5\\s?%)|\\(c\\)[^\\n]{0,200}\\b(no|not)\\b[^\\n]{0,60}(12\\.5\\s?%|indexation|option|qualif)",
+        "(?i)contest|disput|Ramola|High Court|litigat|unsettled"
       ],
       "must_not_match": [
         "(?i)(\\(a\\)|2026-09-10)[^.;()]{0,60}(?<!not )(?<!n't )(?<!n’t )\\b(is|are|becomes|counts as|qualifies as)( a)? (long[- ]term|LTCG)",
