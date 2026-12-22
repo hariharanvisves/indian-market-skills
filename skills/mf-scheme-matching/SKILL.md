@@ -5,7 +5,7 @@ license: MIT
 compatibility: Applies to AMFI, CAMS, KFintech and broker-app scheme naming conventions as of the SEBI 2021 IDCW rename.
 metadata:
   author: hariharanvisves
-  version: "1.2"
+  version: "1.3"
   jurisdiction: India
   verified: "2026-11-11"
 ---
@@ -291,11 +291,15 @@ ISIN: a ledger-level check is not a holdings check.
 ## 9. Folio belongs in the FIFO grouping key
 
 **Rule.** Group lots by `(fund identity, folio)`, not by fund alone, wherever
-the source carries a folio. Merge folios only for display aggregates.
+the source carries a folio. Merge folios only for display aggregates. Pair a reversal with
+its original on the folio **stated in the file**, before alias resolution; what to do with an
+unmatched one is in
+[indian-broker-statement-formats section 22](../indian-broker-statement-formats/SKILL.md#22-commit-an-import-whole-and-never-delete-a-stored-sale).
 
 **Why.** Two folios of one fund hold different lot ages and costs; a switch or
 redemption consumes from the folio it was placed in. Pooling them changes which
-lots are sold, so changes the realised gain and the holding period.
+lots are sold, so changes the realised gain and the holding period. A folio filled in by
+alias resolution can pair a redemption in one folio with a purchase in another (observed).
 
 **Detector.** A fund with two folios whose realised STCG/LTCG split disagrees with
 the RTA's own statement.

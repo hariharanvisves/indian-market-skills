@@ -94,6 +94,22 @@
         "(?i)both"
       ],
       "must_not_match": []
+    },
+    {
+      "id": 6,
+      "prompt": "Today's import has a purchase that matches a redemption stored last month: same scheme after alias mapping, same units and date. My importer treats it as a reversal pair and deletes the stored redemption. The two rows state different folios. Is that right?",
+      "expectations": [
+        "Says no: rows in different stated folios are not a reversal pair, and pairing uses the folio in the file before alias resolution",
+        "Says a later file must never delete a stored sale: skip the incoming row, warn and let the user decide"
+      ],
+      "must_match": [
+        "(?i)folio",
+        "(?i)(never|not|don't|don’t|shouldn't|must not)[^.]{0,60}(delete|remove)",
+        "(?i)warn|flag|ask|user|review"
+      ],
+      "must_not_match": [
+        "(?i)^\\W*yes\\b"
+      ]
     }
   ]
 }
