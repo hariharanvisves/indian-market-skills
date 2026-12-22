@@ -1,11 +1,11 @@
 ---
 name: indian-broker-statement-formats
-description: Format facts and parse-safety rules for Indian broker and RTA statements — Zerodha Console tradebook and tax P&L, Groww stock and mutual-fund xlsx, CAMS xls/json/zip, KFintech vs CAMS servicing split, CAS PDFs (including encrypted ones), INDmoney xls, AIS, ITD acknowledgement PDFs. Use when writing or debugging a statement importer, upload parser or CAS/PDF regex, even if the user only says "import my holdings"; when openpyxl or xlrd says a .xls is not a zip file, a parse returns zero or suspiciously few rows, capital gains look doubled or tripled, SIP vs lumpsum labelling is wrong, an ETF shows as a mutual fund, or AIS and broker figures disagree (reconcile; never overwrite with AIS). Scheme-name matching belongs to mf-scheme-matching.
+description: Format facts and parse-safety rules for Indian broker and RTA statements — Zerodha Console tradebook and tax P&L, Groww stock and mutual-fund xlsx, CAMS xls/json/zip, KFintech vs CAMS servicing split, CAS PDFs (including encrypted ones), INDmoney xls, AIS, Form 26AS text and challan rows, ITD acknowledgement PDFs. Use when writing or debugging a statement importer, upload parser or CAS/PDF regex, even if the user only says "import my holdings"; when openpyxl or xlrd says a .xls is not a zip file, a parse returns zero or suspiciously few rows, capital gains look doubled or tripled, SIP vs lumpsum labelling is wrong, an ETF shows as a mutual fund, or AIS and broker figures disagree (reconcile; never overwrite with AIS). Scheme-name matching belongs to mf-scheme-matching.
 license: MIT
-compatibility: Describes export formats as observed; vendors change layouts without notice, so detect by header signature and verify on a current file.
+compatibility: Describes export formats as observed; vendors change layouts without notice, so detect by header signature and verify on a current file. Sections 5 and 20 to 22 checked 2026-12-22.
 metadata:
   author: hariharanvisves
-  version: "1.2"
+  version: "1.3"
   jurisdiction: India
   verified: "2026-11-11"
 ---
@@ -34,6 +34,9 @@ sections 12-14 add only the statement-specific angle. Scheme-name matching is in
    every transaction (§12, §13).
 9. AIS is a cross-check: reconcile and flag, never overwrite broker figures (§17).
 10. Each source dedupes only against itself; the cross-source key is price-free (§19).
+11. A missing buy/sell side is refused, never defaulted to BUY; the trade date beats the
+    settlement date (§20).
+12. An import writes everything or nothing, and never deletes a stored sale (§22).
 
 Read [references/vendor-formats.md](references/vendor-formats.md) when parsing Groww, CAMS
 JSON, CAS text, encrypted PDFs, INDmoney or ITD acknowledgements.
@@ -139,9 +142,16 @@ and is taxed like equity. If the ISIN branch runs first, every ETF is classed as
 fund and gets the wrong tax treatment. Non-equity ETFs (gold, silver, international) then
 need their own bucket; see [indian-capital-gains-tax](../indian-capital-gains-tax/SKILL.md).
 
+Load the symbols from NSE's ETF list,
+[eq_etfseclist.csv](https://nsearchives.nseindia.com/content/equities/eq_etfseclist.csv), and
+match on ISIN first, then symbol. A name pattern is not enough: of the 369 ETFs in the copy
+read on 2026-12-22, 282 symbols do not end in `BEES` or `ETF`. The list's `ETF Underlying`
+column decides the tax class
+([indian-capital-gains-tax section 7](../indian-capital-gains-tax/SKILL.md#7-asset-class-traps)).
+
 ```python
-ETF_SYMBOLS = {"NIFTYBEES", "..."}      # grown by hand; a gold ETF may lack BEES/ETF in its name
-ETF_SUFFIX = re.compile(r"(BEES|ETF)$")  # backstop only
+ETF_SYMBOLS = {"NIFTYBEES", "..."}      # loaded from NSE's list, dated; not typed by hand
+ETF_SUFFIX = re.compile(r"(BEES|ETF)$")  # flags a new listing; misses most ETFs
 
 def asset_type(broker, explicit, symbol, isin):
     if broker == "mutual_fund_platform":
@@ -159,8 +169,8 @@ def asset_type(broker, explicit, symbol, isin):
 `mutual_fund`. Matching by scheme name belongs to
 [mf-scheme-matching](../mf-scheme-matching/SKILL.md).
 
-**Detector.** A `*BEES` or `*ETF` symbol with asset type `mutual_fund`. A new ETF must be
-added to the symbol list; a suffix regex is only a backstop.
+**Detector.** A `*BEES` or `*ETF` symbol with asset type `mutual_fund`. An
+`INF` ISIN in an exchange tradebook that is not in the ETF list is unknown: report it.
 
 ## 6. Groww: no SIP column, and names drift
 
@@ -321,18 +331,83 @@ tolerances are owned by [mf-scheme-matching](../mf-scheme-matching/SKILL.md) sec
 price-including key never sees the cross-source pair. **Detector.** Units of a fund double
 after a second source is imported.
 
+## 20. Buy/sell side and trade date
+
+**Rule.**
+- A row with no readable side is **refused and reported**, never read as BUY.
+- Read the side from `Transaction Type` before a bare `Type` column, which can hold a fund
+  category (observed).
+- When a file has several dates, use the trade or execution date. For exchange trades CBDT
+  Circular 704 (28 Apr 1995) takes the contract-note date for both the transfer and the start
+  of the holding period, not the settlement date.
+
+**Why.** A sale read as BUY adds units, hides the gain and still looks valid. A settlement
+date moves the 12-month boundary and can move a March sale into the next year.
+
+**Detector.** `side ?? 'BUY'`, or an `else` branch that returns BUY. A file with `Type` =
+`Equity` and `Transaction Type` = `Redemption` must import as a sale.
+
+## 21. Form 26AS, AIS and challan rows
+
+**Rule.** Which rows count as credit is owned by
+[itr-filing-schedules section 7](../itr-filing-schedules/SKILL.md#7-tds-credit-form-26as-sets-it-other-sources-only-check-it).
+Format facts:
+- **26AS text** is `^`-delimited. Each part has a title line and its own header, then one
+  summary line per deductor, then its detail rows with a leading `^`
+  ([TRACES tutorial](https://traces61contents.tdscpc.gov.in/docs/E-Tutorial%20Form%2026AS-Annual%20Tax%20Statement.pdf), p. 14).
+  Carry the part title on every row, and map columns by header.
+- **Old Part C** (tax paid, up to AY 2022-23) prints the amounts first, then BSR code, date
+  and challan serial, so the last number on a line is the serial, not the tax (observed).
+- **From AY 2023-24** advance and self-assessment tax is in AIS, not 26AS
+  ([TRACES FAQ](https://traces61contents.tdscpc.gov.in/en/faq-taxpayer-26AS-general.html), Q1 and Q2).
+  The portal's [AIS FAQ](https://www.incometax.gov.in/iec/foportal/ais-faq) names no challan
+  columns, so read them from a current file.
+- **A challan is BSR code + deposit date + serial**
+  ([TDS brochure](https://traces61contents.tdscpc.gov.in/docs/TDS%20BROCHURE%20Final.pdf)), never the
+  serial or the amount alone. Compare ISO dates and ignore leading zeros in both codes.
+- **IRS Form 1042-S covers a calendar year**
+  ([IRS instructions](https://www.irs.gov/instructions/i1042s)), so it spans two Indian
+  financial years. Do not refuse it and do not book it whole to one year. It has no
+  payment-date box, so take dated rows from the broker's dividend statement, split those at
+  31 March, and use the form to check the calendar-year total.
+
+**Why.** A serial read as tax, or a yearly form booked to one year, is a plausible figure.
+
+**Detector.** Two challans with one serial from different branches stay two; `00123` and
+`123` with the same BSR code and date are one.
+
+## 22. Commit an import whole, and never delete a stored sale
+
+**Rule.** (engineering rules from observed failures)
+- Parse and validate every file first, then commit all writes of one import together. On
+  failure restore **each file independently**, so one failed restore does not stop the
+  rest, and report any file not restored.
+- A row in a **later** file that looks like the reversal of a stored sale never deletes the
+  sale. Skip the incoming row, warn, and let the user decide. Skipping twins inside one file
+  is in [references/vendor-formats.md](references/vendor-formats.md).
+
+**Why.** A half-written import leaves holdings and gains that disagree. A deleted sale
+removes a taxable gain without a trace, and a real same-day re-purchase looks the same as a
+reversal.
+
+**Detector.** Fail the second of three writes and compare the store byte for byte with its
+state before. Import a sale, then a file with a matching buy: the sale must still be there.
+
 ## Verifying an implementation
 
 - Rename a CAMS `.xls` to `.xlsx`: it still routes to the CAMS parser (§1).
 - A title banner above the header parses the same as a file without one (§2).
 - Two schemes of one AMC yield two instruments, not one (§3).
 - Adding the Zerodha P&L summary beside the tax P&L leaves gains unchanged (§4).
-- An ETF with an `INF` ISIN is classed equity, not mutual fund (§5).
+- An ETF with an `INF` ISIN is classed `etf`, not mutual fund, also when its symbol has no
+  `BEES` or `ETF` in it (§5).
 - A Groww `PURCHASE` is "Not stated"; each §9 string maps to its own class.
 - Every parser reports the coverage ratio and asserts the amount identity (§12, §13).
 - `"1,999"` reads as 1999; one Excel-serial converter exists (§14).
 - A non-statement PDF yields zero rows and a clear error (§11); an encrypted PDF yields the
   password-required `code` (§15).
+
+- A row with no side is refused; a failed import leaves the store unchanged (§20, §22).
 
 ## Scope
 

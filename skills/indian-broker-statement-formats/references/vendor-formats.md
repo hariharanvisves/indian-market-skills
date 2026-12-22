@@ -21,7 +21,9 @@ the rule against the RTA statement and apply it in the parser, not by picking a 
 - one redemption listed on consecutive days with identical units, NAV and amount.
 
 Skip these with a warning, and diff against the store on `(date, type, units)` before
-inserting.
+inserting. Pair two rows only when the folio **stated in the file** is the same, and pair
+before any scheme alias is resolved. A twin that arrives in a later file never deletes a
+stored sale (SKILL.md section 22).
 
 **Wrong report uploaded.** A realised-gains or capital-gains report uploaded where a
 transaction ledger is expected must be rejected by header signature. A generic alias scan

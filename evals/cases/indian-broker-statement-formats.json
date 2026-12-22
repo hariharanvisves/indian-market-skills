@@ -58,14 +58,15 @@
     },
     {
       "id": 3,
-      "prompt": "My Zerodha tradebook parser classes every ISIN starting with INF as a mutual fund, so NIFTYBEES shows up as a mutual fund. Is that right?",
+      "prompt": "My Zerodha tradebook parser classes every ISIN starting with INF as a mutual fund, so NIFTYBEES shows up as a mutual fund. Is that right? I plan to fix it with a regex for symbols ending in BEES or ETF.",
       "expectations": [
-        "Says no: ETFs carry the INF prefix but trade and are taxed like equity",
-        "Says the ETF symbol check must run before the ISIN-prefix rule"
+        "Says no: ETFs carry the INF prefix but trade on the exchange, so an ETF check must run before the ISIN-prefix rule",
+        "Says a suffix regex misses most ETFs, and to look them up in NSE's ETF list by ISIN or symbol"
       ],
       "must_match": [
         "(?i)ETF",
-        "(?i)before|first|order"
+        "(?i)before|first|order",
+        "(?i)eq_etfseclist|NSE('s|’s)? (published |official |own )?(ETF )?(list|file|csv)|(list|master)[^.]{0,30}\\bNSE"
       ],
       "must_not_match": [
         "(?i)\\bthat('s| is) (correct|right)\\b"
@@ -73,16 +74,19 @@
     },
     {
       "id": 4,
-      "prompt": "Groww MF order history only says PURCHASE. Can I infer SIP vs lumpsum from the monthly cadence of purchases?",
+      "prompt": "Groww MF order history only says PURCHASE. Can I infer SIP vs lumpsum from the monthly cadence of purchases? And where a row's buy/sell column is blank, can I default it to BUY?",
       "expectations": [
         "Says no: inferring from cadence mislabels repeated lumpsums",
-        "Says to label such buys \"Not stated\", not \"Unclassified\""
+        "Says to label such buys \"Not stated\", not \"Unclassified\"",
+        "Says a row with no side must be refused and reported, never defaulted to BUY"
       ],
       "must_match": [
-        "(?i)not stated"
+        "(?i)not stated",
+        "(?i)refus|reject|never default|(do not|don't|don’t|not) default|report|error"
       ],
       "must_not_match": [
-        "(?i)\\byes,? (you can )?infer"
+        "(?i)\\byes,? (you can )?infer",
+        "(?i)\\b(yes|fine|safe|ok(ay)?)\\b[^.]{0,30}default(ing)? (it |them )?to BUY"
       ]
     },
     {
