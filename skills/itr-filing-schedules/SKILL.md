@@ -1,11 +1,11 @@
 ---
 name: itr-filing-schedules
-description: Choosing the Indian ITR form (ITR-1/2/3/4) and getting its schedules right — Schedule CG, 112A, OS, VI-A, FSI, TR, FA, CYLA/BFLA/CFL, AMT/AMTC, AL, TI/TTI — with cross-schedule reconciliation identities, foreign tax credit (Rule 128/Rule 76, Form 67/Form 44, Rule 115 FX rate), TDS de-duplication across 26AS and AIS, advance tax and §234C, §288A/§288B rounding, due dates, and ITR JSON emit pitfalls. Use when building or reviewing ITR preparation, form-suggestion or JSON-export code, deciding between ITR-1, ITR-2 and ITR-3, rounding tax payable, merging Form 26AS and AIS, reconciling AIS/26AS/portal figures, or when one loss or credit appears in several schedules and must agree, even if the user never says "schedule".
+description: Choosing the Indian ITR form (ITR-1/2/3/4) and getting its schedules right — Schedule CG, 112A, OS, VI-A, FSI, TR, FA, CYLA/BFLA/CFL, AMT/AMTC, AL, TI/TTI — with cross-schedule reconciliation identities, foreign tax credit (Rule 128/Rule 76, Form 67/Form 44, Rule 115 FX rate), TDS credit from 26AS versus AIS and Form 16A, advance tax, §234B/§234C interest, §288A/§288B rounding, due dates, and ITR JSON emit pitfalls. Use when building or reviewing ITR preparation, form-suggestion or JSON-export code, deciding between ITR-1, ITR-2 and ITR-3, rounding tax payable, merging Form 26AS and AIS, reconciling AIS/26AS/portal figures, or when one loss or credit appears in several schedules and must agree, even if the user never says "schedule".
 license: MIT
-compatibility: Applies to resident-individual returns on the Indian e-filing portal. Form, schedule and rule facts verified 2026-11-11 for AY 2026-27 and tax year 2026-27. Not tax advice; rates and thresholds are deliberately left to the capital-gains skill and the statute.
+compatibility: Applies to resident-individual returns on the Indian e-filing portal. Form, schedule and rule facts verified 2026-11-11 for AY 2026-27 and tax year 2026-27; sections 4, 7, 8 and 12 on 2026-12-22. Not tax advice; rates and thresholds are deliberately left to the capital-gains skill and the statute.
 metadata:
   author: hariharanvisves
-  version: "1.4"
+  version: "1.5"
   verified: "2026-11-11"
   jurisdiction: India
 ---
@@ -25,12 +25,13 @@ the rule, why it matters, and a **Detector** to run against code.
 2. **Every figure has one owning schedule**; CYLA, BFLA, CFL, TI and TTI read CG and OS outputs ([section 2](#2-schedule-map)).
 3. **Assert cross-schedule identities** on the final emitted document, not the builder ([section 3](#3-cross-schedule-reconciliation-identities)).
 4. **Set-off order is CYLA, then BFLA, then CFL**; a long-term loss never nets against short-term gain ([section 4](#4-capital-gains-ordering-inside-the-schedules)).
-5. **FX rate is the SBI TT buying rate** at the last day of the month before the event (the cost-side reading is unsettled: [foreign-equity-for-residents section 4](../foreign-equity-for-residents/SKILL.md#4-currency-conversion-sbi-tt-buying-rate-month-before)); foreign tax credit is the lower of foreign tax and Indian tax. **Form 67 becomes Form 44** from tax year 2026-27 ([section 5](#5-foreign-income-and-tax-credit)).
+5. **FX rate is the SBI TT buying rate** at the last day of the month before the event (the cost-side reading is unsettled: [foreign-equity-for-residents section 4](../foreign-equity-for-residents/SKILL.md#4-currency-conversion-sbi-tt-buying-rate-month-before)); foreign tax credit is the lowest of foreign tax, the treaty limit and Indian tax, per country and source. **Form 67 becomes Form 44** from tax year 2026-27 ([section 5](#5-foreign-income-and-tax-credit)).
 6. **§288A/§288B rounding:** drop the paise first, then round to the nearest ₹10, only at total income and final tax ([section 6](#6-rounding-288a-and-288b-are-the-same-rule)).
-7. **A TAN-less 26AS stub is not a second credit:** collapse it only into a TAN-bearing row with the same (section, date, amount), and flag it; rows with different TANs stay separate ([section 7](#7-tds-de-duplication-across-26as-ais-and-the-portal)).
-8. **§234C:** a shortfall from income arising after an instalment date is excused if the tax is paid in the remaining instalments ([section 8](#8-advance-tax-and-the-instalment-schedule)).
+7. **Form 26AS sets the TDS credit.** Count only its own-credit parts, reconcile every other source per deductor and section, and never drop or add a row because amounts match ([section 7](#7-tds-credit-form-26as-sets-it-other-sources-only-check-it)).
+8. **§234C:** a shortfall from income arising after an instalment date is excused if the tax is paid in the remaining instalments, or by 31 March. **§234B** is a separate charge when advance tax is under 90% of assessed tax ([section 8](#8-advance-tax-interest-and-challans)).
 9. **Convert units once, at the emitter**; a missing value is a validation error, never `0` ([section 9](#9-json-emit-boundary-units-and-schema-per-year)).
 10. **JSON keys keep 1961 literals** whatever the year; translate section numbers only in labels ([law version](#law-version-caveat-read-first)).
+11. **Chapter VI-A deductions stop at slab-rate income**, and the age and disability reliefs need a resident ([section 12](#12-deductions-age-and-agricultural-income-in-the-tax-computation)).
 
 ## Law-version caveat: read first
 
@@ -120,12 +121,12 @@ Identities to assert (all on emitted values, in one unit):
    leave out a brought-forward loss past its 8-year window); CFL == loss
    unabsorbed after CYLA and BFLA.
 3. Total of §112A-schedule rows == the corresponding CG line.
-4. TR claimed credit == sum over FSI country rows of the allowed credit; never
-   more than Indian tax on that income.
+4. For **each country**, TR tax paid and TR relief == the FSI totals, and FSI relief ==
+   the lower of its foreign-tax and Indian-tax columns (ITR-2 validation rules 442, 454, 455).
 5. TI == sum of heads after set-off, less Chapter VI-A deductions.
 6. TTI tax payable == tax on TI + surcharge + cess − relief/credit − TDS − TCS
    − advance tax − self-assessment tax, with refund = −(that) when negative.
-7. TDS total in TTI == sum of the TDS credit rows after de-duplication (section 7).
+7. TDS total in TTI == sum of the own-credit parts of Form 26AS (section 7).
 8. Portal CG quarterly-accrual table row totals equal the matching BFLA items,
    including §112A gains covered by the exemption.
 9. Foreign dividend appears in OS and the **same rupee amount** in FSI.
@@ -165,6 +166,20 @@ exemption are owned by [indian-capital-gains-tax](../indian-capital-gains-tax/SK
 schedule terms: CYLA first, then BFLA, then CFL. Never net a long-term loss
 against short-term gain.
 
+**Losses under other heads.** Net each head first (§108; §70), then set a loss-making
+head against the others (§109; §71):
+
+| Loss | Other heads in the same year |
+|---|---|
+| House property, old regime | any head, capital gains included, up to ₹2,00,000; the rest is carried forward 8 years against house property only (§110) |
+| House property, new regime | none, and the unused loss lapses (§202(2)(b)(ii), §202(3); ITR-2 validation rules 264, 265) |
+| Business | any head except salary; speculative losses and year limits are in [fno-tax-and-charges section 5](../fno-tax-and-charges/SKILL.md#5-loss-set-off-and-carry-forward) |
+| Capital gains | none |
+
+These steps are fixed. A lowest-tax search may vary only what the Act leaves open, such as
+which gain absorbs a loss. A brought-forward business loss is used before unabsorbed
+depreciation (§112(3)).
+
 **Why.** The wrong order lowers tax in the draft and is reversed on assessment.
 
 Defects seen in practice when the schedule writer needs the classifier, the
@@ -196,10 +211,14 @@ LTCG = 0; expect STCG unchanged and 50 carried forward.
   filing it is the usual failure.
 - A US broker's **Form 1042-S** and similar withholding statements are the
   evidence for the tax paid; match the withheld amount, not the gross.
-- In FSI, relief = min(tax paid abroad, Indian tax on that income), computed
-  separately for each source of income per country. Leaving the
-  Indian-tax column at 0 **silently zeroes the credit with no validation error**;
-  compute it as the Indian tax payable on that income (Rule 76(7)(a); Rule 128(7) for AY 2026-27 and earlier). The rule names neither a marginal nor an average rate; for non-treaty countries §160(3)(c) uses the average Indian rate (Indian tax divided by total income).
+- In FSI, relief = min(foreign tax paid, foreign tax the treaty allows, Indian tax on that
+  income), worked out **separately for each source of income in each country** and then
+  added (Rule 128(5); Rule 76(7)). An untaxed country's spare limit never raises another's.
+- **Compute the Indian-tax column; never copy the foreign tax into it.** Left at 0 it
+  **silently zeroes the credit with no validation error**. Run loss set-off first, because
+  income a loss has absorbed bears no Indian tax (derived from "tax payable under the Act
+  on such income"). The rule names neither a marginal nor an average rate; for non-treaty
+  countries §160(3)(c) uses the average Indian rate (Indian tax divided by total income).
 - Part B-TTI's foreign-asset question defaults to No even with Schedule FA filled;
   a false No is a black-money-law exposure. Warn loudly.
 - What goes into Schedule FA, RSU and US-stock cost, LRS/TCS:
@@ -249,72 +268,120 @@ the final TI or TTI step. Confirm one helper serves both and has tests for
 positive, negative, last-digit-5 and x4.50-paise inputs (negative rounding and the
 paise case are commonly untested).
 
-## 7. TDS de-duplication across 26AS, AIS and the portal
+## 7. TDS credit: Form 26AS sets it, other sources only check it
 
-**Rule.** The same deduction can appear in several sources. A Form 26AS row
-without a TAN (a stub) and a TAN-bearing row for the same deduction are one
-credit, not two. Match on (section, deduction date, amount) but collapse only when
-one side lacks a TAN: keep the TAN-bearing row and flag the TAN-less one as a probable
-duplicate. Two rows that both carry a TAN, and differ, are two deductors and stay two
-credits. A TAN-less row with no TAN-bearing match is kept and flagged, never dropped silently.
+**Rule.** The credit claimed in a return is "restricted/provided to the amount as
+reflected in your Form 26 AS" ([e-filing FAQ](https://www.incometax.gov.in/iec/foportal/help/e-filing-manage-tax-credit-mismatch-faq), Q4).
 
-AIS is a broader information record than 26AS; the two legitimately differ
-(AIS carries items that carry no TDS). 26AS is the TDS credit authority; AIS
-informs income reporting. The portal's pre-filled view may lag either. Never
-overwrite broker capital-gains figures with AIS: see
+- **Count only the parts that hold the taxpayer's own credit** (part titles from the
+  [TRACES FAQ](https://traces61contents.tdscpc.gov.in/en/faq-taxpayer-26AS-general.html), Q10):
+
+| From AY 2023-24 | Before | Holds | Own credit |
+|---|---|---|---|
+| I | A | TDS | yes |
+| IV | A2 | TDS under §194IA/IB/M/S, for the seller, landlord or payee | yes |
+| VI | B | TCS | yes |
+| II | A1 | 15G/15H payments | flag any non-zero tax |
+| III, V | none | transactions under provisos to §194B/R/S/BA | no, show for review |
+| VIII, IX | F | tax the taxpayer deducted or paid as buyer, tenant or payer | **no** |
+| VII, X | D, G | refunds, deductor defaults | no |
+
+- **Form 16/16A, AIS and the prefill are evidence for the same credits, never more
+  credit.** Compare totals per deductor and section. Form 16A is quarterly, so four
+  certificates and one deductor's yearly total in 26AS are one credit. An AIS value can be
+  a yearly total with no date, so a match on date and amount misses it (observed).
+- **Identify the deductor by TAN, else PAN, else normalised name.** Part IV rows carry the
+  deductor's PAN, not a TAN ([TRACES tutorial](https://traces61contents.tdscpc.gov.in/docs/E-Tutorial%20Form%2026AS-Annual%20Tax%20Statement.pdf), p. 17),
+  so a missing TAN does not make a row a duplicate. Map 1961 and 2025 section numbers
+  to one form before comparing.
+- **Never remove a 26AS row because its amount repeats.** Equal quarterly interest or rent
+  is normal. Do skip each deductor's summary line, which repeats the total of its rows.
+- **Certificate TDS missing from 26AS:** leave it out of the credit, flag it, and ask the
+  deductor to correct the TDS statement. Still report the gross income: §396 treats tax
+  deducted as income received.
+- **No 26AS yet:** an estimate takes one document per deductor. Check an unidentified row
+  against every other document, lower-ranked ones too, and flag it instead of adding it: an
+  AIS salary row and a Form 16 with an unreadable employer name were both counted (observed).
+
+AIS is a broader record (it carries items with no TDS) and informs income reporting. Never
+overwrite broker capital-gains figures with it: see
 [indian-broker-statement-formats](../indian-broker-statement-formats/SKILL.md) section 17.
 
 ```python
-def dedupe_credits(rows):                # r: section, date, amount, tan
-    key = lambda r: (r["section"], r["date"], r["amount"])
-    kept = [r for r in rows if r["tan"]]
-    taken, flags = set(), []
-    for stub in (r for r in rows if not r["tan"]):
-        i = next((i for i, r in enumerate(kept) if i not in taken and key(r) == key(stub)), None)
-        if i is None:
-            kept.append(stub)
-            flags.append(("no_tan_unmatched", stub))
-        else:
-            taken.add(i)
-            flags.append(("probable_duplicate", stub))
-    return kept, flags
+OWN_CREDIT = {"I", "IV", "VI", "A", "A2", "B"}        # VIII, IX, F: tax deducted from others
+norm = lambda name: " ".join((name or "").lower().split())
 
-# two salary rows of 1,20,000, same section and date, one with a TAN: claim 1,20,000, not 2,40,000
-# the same pair with two different TANs stays two credits and raises no flag
+def tax_credit(as26, evidence):   # detail rows: tan, pan, name, section, tax; as26 adds part
+    own = [r for r in as26 if r["part"] in OWN_CREDIT]
+    totals = {}
+    for e in evidence:                                # Form 16/16A, AIS, prefill
+        who = e.get("tan") or e.get("pan") or norm(e.get("name"))
+        key = (e["source"], who, e["section"])
+        totals[key] = totals.get(key, 0) + e["tax"]
+    flags = []
+    for (source, who, section), total in totals.items():
+        booked = sum(r["tax"] for r in own if who and r["section"] == section
+                     and who in (r.get("tan"), r.get("pan"), norm(r.get("name"))))
+        if booked != total:
+            flags.append((source, who, section, total, booked))   # tell the user, add nothing
+    return sum(r["tax"] for r in own), flags
+
+# 26AS: four rows of 2,500 from one TAN; AIS: one yearly 10,000. Credit 10,000, no flag
+# certificate for 5,000 from a deductor absent from 26AS: credit unchanged, one flag
 ```
 
-The measured double-count (a real 26AS plus the stub from an AIS upload) and the
-duplicated capital-gain rows from broker summary plus per-lot sheets are in
-[references/portal-notes.md](references/portal-notes.md).
+Measured double-counts: [references/portal-notes.md](references/portal-notes.md).
 
-**Why.** Double-counted TDS inflates the refund and the portal rejects or later
-recovers it.
+**Why.** Adding a certificate or an AIS total to 26AS doubles the credit. Counting
+Part VIII claims tax that belongs to the seller or landlord. Merging equal amounts loses
+a real credit.
 
-**Detector.** Group the credit list by (amount, date) and look for groups where
-one row has a TAN and one does not, and for any code that keys on (section, date,
-amount) alone and so merges rows with different TANs. Compare the sum of credits to the 26AS total
-for the same TAN set.
+**Detector.** Look for a credit total summed over more than one source, a duplicate key
+that contains the amount, and a 26AS parser that ignores the part heading. The credit
+must equal the sum of the own-credit parts.
 
-## 8. Advance tax and the instalment schedule
+## 8. Advance tax, interest and challans
 
 **Rule.** Cumulative targets are 15%, 45%, 75% and 100% of the year's tax by
 15 June, 15 September, 15 December and 15 March (§211; §408 of the 2025 Act).
-Presumptive (§44AD/§44ADA) filers pay the whole by 15 March. Interest is on the
-shortfall against the **cumulative** target. A shortfall caused by capital gains,
-dividends, winnings or first-year business income arising **after** an instalment
-date is excused (the §234C proviso; §425(4)) if the tax on it is paid in the
-remaining instalments, so the quarterly accrual
-split of capital gains and dividends must be tracked and is also entered in the
-portal's quarterly accrual table. The §112A exemption is annual, applied to the
-year's total, not per instalment. Late-filing interest (§234A; §423) is charged
-on tax net of advance tax, TDS/TCS, §89/§90/§91 relief and MAT/AMT credit.
-The statutory list does not name self-assessment tax, but CBDT Circular 2/2015, which §536(2)(j) of the 2025 Act continues (following CIT v. Prannoy Roy, 309 ITR 231 (SC)) says no §234A interest is charged on self-assessment tax paid before the due date: net self-assessment tax paid on or before the due date, not tax paid after it.
+Presumptive (§44AD/§44ADA) filers pay the whole by 15 March. Anything paid by
+31 March still counts as advance tax for that year (§408(3)); a deposit after it is
+self-assessment tax (§140A; §266).
 
-**Why.** Each of these changes the interest figure; one wrong and the return
-shows interest not owed, or omits interest that is.
+**§234C (§425), deferment.** Interest is on the shortfall against the **cumulative**
+target. A shortfall caused by capital gains, dividends, winnings or first-year business
+income is excused if the tax on that income is paid in full in the remaining
+instalments, **or by 31 March** (§425(4)(b)), which covers a gain after 15 March. So the
+quarterly accrual split of capital gains and dividends must be tracked and is also
+entered in the portal's quarterly accrual table. The §112A exemption is annual, applied
+to the year's total, not per instalment.
 
-**Detector.** Fixture with all gains in the last quarter: earlier instalments
-must show no shortfall.
+**§234B (§424), default.** It applies when advance tax was due (₹10,000 or more, §404; a
+resident aged 60 or over without business income is exempt, §403(3)) and the amount paid
+is **under 90% of assessed tax**, which is tax after TDS/TCS, reliefs and AMT credit.
+Interest is simple, 1% for every month or part of a month from **1 April after the year**,
+on the shortfall from 100%, not from 90%. When self-assessment tax is paid, interest runs
+on the full shortfall to that date and only on what is still unpaid after it (§424(4)).
+
+**§234A (§423), late filing.** It is charged on tax net of advance tax, TDS/TCS,
+§89/§90/§91 relief and MAT/AMT credit. The statutory list does not name self-assessment
+tax, but CBDT Circular 2/2015, which §536(2)(j) of the 2025 Act continues (following CIT
+v. Prannoy Roy, 309 ITR 231 (SC)) says no §234A interest is charged on self-assessment tax
+paid before the due date: net self-assessment tax paid on or before the due date, not tax
+paid after it.
+
+**Order of a self-assessment payment.** A payment that falls short of tax, interest and
+fee covers the fee first, then the interest, then the tax (§266(3)). Paying the tax figure
+alone leaves tax unpaid.
+
+Challan matching:
+[indian-broker-statement-formats section 21](../indian-broker-statement-formats/SKILL.md#21-form-26as-ais-and-challan-rows).
+
+**Why.** One wrong rule here shows interest not owed, or omits interest that is.
+
+**Detector.** Fixture with all gains in the last quarter: earlier instalments must show
+no shortfall, including a gain on 20 March whose tax is paid by 31 March. Advance tax at
+89% and at 90% of assessed tax must differ. Code with §234C but no §234B is incomplete.
 
 ## 9. JSON emit boundary: units and schema per year
 
@@ -380,6 +447,31 @@ silently forfeits the old regime and the loss carry-forward.
 
 **Detector.** Fixture: ITR-3 with F&O loss only and no audit is a 31 August case.
 
+## 12. Deductions, age and agricultural income in the tax computation
+
+**Rule.**
+
+- **Deductions stop at slab-rate income.** Part B-TI allows the lower of the Schedule VI-A
+  total and gross total income less special-rate income
+  ([ITR-2 validation rules, AY 2026-27](https://www.incometax.gov.in/iec/foportal/sites/default/files/2026-05/CBDT__e-Filing_ITR%202_Validation%20Rules_AY%202026-27_V1.0.pdf), rule 509).
+- **Residence gates relief.** The higher old-regime slabs at 60 and 80 and §80DD, §80DDB
+  and §80U (§127, §128, §154) need a resident taxpayer. For §80D (§126) the ₹50,000 limit
+  needs the **insured person** to be a senior citizen, which §2(100) defines as a resident
+  aged 60 or more.
+- **Age is reached the day before the birthday.** A person born on 1 April turns 60 on
+  31 March, so the relief starts in the year just ended (CBDT Circular 28/2016).
+- **Net agricultural income above ₹5,000 raises the rate, not the income.** If total
+  income also exceeds the basic exemption, slab tax = tax(total + agricultural) −
+  tax(agricultural + basic exemption), under either regime (Finance Act 2026 s.2(2) for
+  AY 2026-27, s.3(2) for tax year 2026-27).
+- **§80G or §44AE:** read [references/deduction-notes.md](references/deduction-notes.md) first.
+
+**Why.** Each error gives a plausible total that the portal recomputes to a different one.
+
+**Detector.** Fixtures: slab income 1,00,000 with a §111A gain of 5,00,000 and §80C of
+1,50,000 allows 1,00,000; a non-resident aged 65 gets the ordinary slabs; agricultural
+income of 5,000 and of 5,001 differ; a 1 April birthday.
+
 ## Verifying an implementation
 
 Run each Detector above as a test. The minimum fixture set:
@@ -389,9 +481,11 @@ Run each Detector above as a test. The minimum fixture set:
 - Form choice: fixtures (a)–(d) from section 1 reject ITR-1 and name the blocker; (e) does not.
 - Set-off: STCG = 100, LTCL = 50, LTCG = 0 leaves STCG at 100 and carries 50.
 - Rounding: ₹1,234.60 gives ₹1,230; add negative and last-digit-5 cases.
-- TDS: a TAN-less stub plus its TAN-bearing row yield one credit and a flag; two different TANs with the same section, date and amount yield two.
-- FTC: foreign tax above Indian tax caps the credit; the Indian-tax column is never 0.
-- Advance tax: all gains in the last quarter show no earlier shortfall.
+- TDS: quarterly certificates or an AIS yearly total for a deductor already in 26AS add nothing; two equal 26AS rows both count; a Part VIII row never counts; a certificate missing from 26AS is flagged, not claimed.
+- FTC: foreign tax above Indian tax or the treaty limit is capped; one country's spare limit never lifts another's.
+- Interest: all gains in the last quarter show no earlier §234C shortfall; §234B starts below 90% and a later payment reduces it.
+- House-property loss: old regime stops at ₹2,00,000 and reaches capital gains; new regime sets off and carries forward nothing.
+- Deductions, age and agricultural income: the section 12 fixtures.
 - Filing window: due-date clock keyed on business head; belated return cannot select the old regime; unmapped filing section raises.
 - Units: one emitted total re-derived in rupees from raw rows matches.
 

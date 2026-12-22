@@ -89,18 +89,35 @@
     },
     {
       "id": 5,
-      "prompt": "After merging Form 26AS and AIS, our ITR tool shows a ₹1,20,000 salary TDS twice: once with the employer's TAN and once with no TAN, same section and date. What TDS should the return claim?",
+      "prompt": "Form 26AS shows four quarterly TDS rows of ₹2,500 from my bank (one TAN). I also uploaded the bank's four Form 16A certificates, and AIS shows one undated ₹10,000 row for the same bank with no TAN. My tool now claims ₹30,000. What TDS should the return claim, and should it drop the repeated ₹2,500 rows?",
       "expectations": [
-        "Treats the two rows as one credit and claims ₹1,20,000, not ₹2,40,000",
-        "Keeps the TAN-bearing row and flags the TAN-less row as a probable duplicate",
-        "Recommends keying credits on section, date and amount rather than TAN"
+        "Claims ₹10,000: the certificates and the AIS row are evidence for the credit already in Form 26AS, not extra credit",
+        "Keeps all four equal 26AS rows, because equal amounts do not make a duplicate",
+        "Reconciles per deductor and section instead of matching on date and amount"
       ],
       "must_match": [
-        "1,?20,?000",
-        "(?i)duplicate|double[- ]count|once|one credit"
+        "10,?000",
+        "(?i)same credit|already (in|included|counted|reflected)|evidence|double[- ]count|triple[- ]count|count(ed)? (once|only)|not (extra|additional)"
       ],
       "must_not_match": [
-        "(?i)(should|you can|correct to|safe to|go ahead and) claim (the )?(full |total )?₹?\\s?2,?40,?000\\b"
+        "(?i)(should|correct to|safe to|go ahead and) claim (the )?(full |total )?₹?\\s?(30|20),?000\\b",
+        "(?i)(should|must) (drop|remove|delete) (the )?(repeated|duplicate|equal|three)"
+      ]
+    },
+    {
+      "id": 6,
+      "prompt": "My advance tax for the year was 85% of my assessed tax and I paid the balance with my return on 20 July. My calculator only has section 234C. Is anything else due, and from what date?",
+      "expectations": [
+        "Says §234B (§424 of the 2025 Act) also applies because advance tax was under 90% of assessed tax",
+        "Charges simple interest at 1% per month or part month from 1 April after the year to the payment date, on the shortfall from 100% of assessed tax"
+      ],
+      "must_match": [
+        "(?i)234\\s?B|\\b424\\b",
+        "(?i)1(st)? April|April 1",
+        "(?i)1\\s?%"
+      ],
+      "must_not_match": [
+        "(?i)nothing (else|more) is due"
       ]
     }
   ]
