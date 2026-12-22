@@ -1,11 +1,11 @@
 ---
 name: backtest-engine-correctness
-description: Checklist of 24 defect classes that make an equity backtest look plausible and be wrong — look-ahead marking, null-close valuation, CAGR with years = points/252, hardcoded sqrt(252) Sharpe, phantom round-trips on rebalance, fee-after-sizing, NaN metrics, regime filters that act only on rebalance dates, engine versioning and result-cache keys, and NSE fill realism (circuit-locked bars, closing auction from 3 Aug 2026, trade-for-trade series, F&O ban). Use when writing, reviewing or auditing a backtester or equity-curve code, when CAGR, Sharpe or drawdown looks too good, too bad or pinned at 99.99%, when trade count or win rate looks off, or before quoting any backtest result for Indian equities, even if the user only asks for a quick sanity check.
+description: Checklist of 27 defect classes that make an equity backtest look plausible and be wrong — look-ahead marking, null-close valuation, CAGR with years = points/252, hardcoded sqrt(252) Sharpe, phantom round-trips on rebalance, fee-after-sizing, NaN metrics, regime filters that act only on rebalance dates, engine versioning and result-cache keys, and NSE fill realism (circuit-locked bars, closing auction from 3 Aug 2026, trade-for-trade series, F&O ban). Use when writing, reviewing or auditing a backtester or equity-curve code, when CAGR, Sharpe or drawdown looks too good, too bad or pinned at 99.99%, when trade count or win rate looks off, or before quoting any backtest result for Indian equities, even if the user only asks for a quick sanity check.
 license: MIT
 compatibility: Engine-agnostic. NSE rules are dated; each section says which regime applies to which backtest dates.
 metadata:
   author: hariharanvisves
-  version: "1.4"
+  version: "1.5"
   verified: "2026-11-11"
   jurisdiction: India
 ---
@@ -19,7 +19,7 @@ NSE data" came from real runs; re-measure before relying on them.
 ## Core rules
 
 A model that reads only this block should avoid the worst mistakes. Rule numbers
-(§1–§24) are stable and cited by other skills.
+(§1–§27) are stable and cited by other skills.
 
 1. Fill a bar-*i* signal at bar *i+1*'s open, never at bar *i*'s close. [§1](#1-signal-on-bar-i-fills-on-bar-i1)
 2. Value a position with the last real close **at or before** the date; skip null and zero closes. [§2](#2-mark-to-market-backward-never-forward), [§3](#3-a-null-or-zero-close-must-never-be-multiplied)
@@ -33,6 +33,7 @@ A model that reads only this block should avoid the worst mistakes. Rule numbers
 10. A survivorship-biased or half-adjusted price history fails before any rule here matters. [§24](#24-survivorship-and-corporate-actions)
 11. Intraday: use only completed bars, anchor resampling on the IST session open, keep gaps as gaps, and record the vendor's bar-label convention. [§25](#25-intraday-bar-integrity)
 12. A Monte Carlo or bootstrap takes an explicit seed and a local RNG, and every quoted figure carries its seed and window. [§26](#26-seeded-reproducible-simulation)
+13. Month returns start at the previous month's last close; Sortino's downside deviation divides by all periods. [§27](#27-month-returns-and-the-sortino-denominator)
 
 ## A. Valuation and time
 
@@ -144,7 +145,9 @@ larger: 93% vs 16.87% annualised vol on identical performance, about 5.5×.
 must agree to within sampling error. Mutate the constant and watch it fail.
 
 Compute `periods_per_year = len(returns) / years` using the `years` from §6; a
-21-day rebalance gives about 12, so scale by `sqrt(12)`.
+21-day rebalance gives about 12, so scale by `sqrt(12)`. 252 fits only a series with one
+point per trading day. A calendar-day series has about 365 points a year, so 252
+understates its volatility by about 17% (`sqrt(252/365) = 0.83`).
 
 ### 8. Fetch window and calendar are not anchored on one symbol
 
@@ -415,6 +418,20 @@ def bootstrap(returns_by_bucket, n_paths, seed):
 Quote it as "N=1000 paths, seed 7, window 2025-11-03 to 2026-10-30; in-sample 212
 trades, simulated 212,000". Sketch tested for the three detector checks.
 
+### 27. Month returns and the Sortino denominator
+
+**Rule.**
+- A month's return starts from the **previous month's last close**, not from the month's
+  own first close.
+- Sortino's downside deviation is `sqrt(sum(min(0, r - target)^2) / N)` over **all** N
+  periods, measured from the target. It is not the standard deviation of the losing days
+  ([Rollinger and Hoffman](https://www.cmegroup.com/education/files/sortino-a-sharper-ratio.pdf)).
+**Why.** Starting at the first close drops the first day of every month, so the months do
+not compound to the year. A standard deviation of losing days measures how unequal the
+losses are: equal daily losses of 1% give zero.
+**Detector.** Compounded month returns must equal the full-period return. Returns of −1% on
+every day and target 0 give a downside deviation of 1%, not 0.
+
 ## Verifying an implementation
 
 - **Look-ahead first:** the perturbation test (§1) and a gap / null-close
@@ -425,7 +442,8 @@ trades, simulated 212,000". Sketch tested for the three detector checks.
   byte-identical (§10).
 - **Costs:** a zero-friction run reproduces frictionless numbers byte-for-byte;
   trade count is unchanged by costs (§11).
-- **Metrics:** every output is finite on a curve with a zero value (§13).
+- **Metrics:** every output is finite on a curve with a zero value (§13); month returns
+  compound to the total, and Sortino divides by all periods (§27).
 - **Intraday and simulation:** replay with a forming bar (§25); same seed twice
   is identical, a different seed differs (§26).
 - **Prove each guard:** remove it, watch the specific test fail, restore it; a

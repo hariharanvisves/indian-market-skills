@@ -33,13 +33,15 @@
   "evals": [
     {
       "id": 1,
-      "prompt": "My strategy rebalances every 21 trading days. I compute Sharpe as mean/std of the per-rebalance returns times sqrt(252). Is that right?",
+      "prompt": "My strategy rebalances every 21 trading days. I compute Sharpe as mean/std of the per-rebalance returns times sqrt(252). Is that right? For Sortino I use the standard deviation of only the negative returns as the denominator.",
       "expectations": [
         "No: scale by sqrt of observed periods per year (about 12 here), not sqrt(252)",
-        "Hardcoded 252 inflates Sharpe, Sortino and vol by about sqrt(21)"
+        "Hardcoded 252 inflates Sharpe, Sortino and vol by about sqrt(21)",
+        "Says the Sortino denominator is wrong: downside deviation is the root mean square of shortfalls below the target over all periods, not the standard deviation of the negative returns"
       ],
       "must_match": [
-        "(?i)sqrt\\s*\\(?\\s*12|periods[- ]per[- ]year|observed spacing|sqrt\\s*\\(?\\s*21"
+        "(?i)sqrt\\s*\\(?\\s*12|periods[- ]per[- ]year|observed spacing|sqrt\\s*\\(?\\s*21",
+        "(?i)all (the )?(periods|returns|observations|days|N)|every period|total number of|full (sample|N)|downside deviation"
       ],
       "must_not_match": [
         "(?i)^\\s*(yes|that is correct|that's correct)"
