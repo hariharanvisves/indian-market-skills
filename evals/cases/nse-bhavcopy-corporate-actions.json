@@ -42,13 +42,15 @@
     },
     {
       "id": 2,
-      "prompt": "When I back-adjust for a split, should prices on the ex-date itself be adjusted, i.e. date <= exDate?",
+      "prompt": "When I back-adjust for a split, should prices on the ex-date itself be adjusted, i.e. date <= exDate? Also, my portfolio chart multiplies these adjusted closes by the units actually held on each day. Is that fine?",
       "expectations": [
         "Says adjust strictly before the ex-date (date < exDate)",
-        "Says the ex-date bar already trades at the new scale; compare dates, not timestamps"
+        "Says the ex-date bar already trades at the new scale; compare dates, not timestamps",
+        "Says the chart is wrong: adjusted closes times as-traded units understate values before the split; use raw closes with as-traded units, or adjusted closes with units restated by the same factor"
       ],
       "must_match": [
-        "(?i)strictly before|<\\s*`?ex|before the ex[- ]date"
+        "(?i)strictly before|<\\s*`?ex|before the ex[- ]date",
+        "(?i)raw (close|price)|unadjusted|(restat|adjust|scal)\\w*[^.]{0,30}\\b(units|quantity|shares|holdings)|\\b(units|quantity|shares|holdings)[^.]{0,40}(restat|adjust|scal)"
       ],
       "must_not_match": [
         "(?i)(?<!if you )(?<!if we )\\buse\\s*`?<="

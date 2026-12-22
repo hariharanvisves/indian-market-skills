@@ -5,7 +5,7 @@ license: MIT
 compatibility: Applies to NSE cash-market bhavcopy files and the NSE corporate-actions API. Format dates apply to NSE only.
 metadata:
   author: hariharanvisves
-  version: "1.4"
+  version: "1.5"
   jurisdiction: India
   verified: "2026-11-11"
 ---
@@ -209,6 +209,13 @@ assert abs(2273 * 0.2 - 454) < 1
 combined = (1 / 2) * (1 / 2)   # bonus 1:1 x split Rs.2 -> Re.1 = 0.25
 ```
 
+**Value history needs price and units on one basis.** Multiply raw closes by the units held
+that day, or adjusted closes by units restated with the same factors. Adjusted closes times
+as-traded units understate every day before a later split: 10 shares at raw 2273 are ₹22,730,
+not 10 x 454.6 = ₹4,546. **Detector.** Hold through a 5:1 split: the value must not jump on
+the ex-date, and the day before must equal units held x raw close. Check whether a vendor's
+"close" is already split-adjusted before choosing (observed: this is the usual cause).
+
 Whether bhavcopy prices are unadjusted for corporate actions: NSE publishes no
 statement that settles it. **Verify empirically on a known split date**: pick a
 symbol with a documented split, compare the close the day before and the day of, and
@@ -296,6 +303,7 @@ interval do not collide, and a rejected fetch is retried on the next call.
 - Adjustment uses `date < exDate`; a known split shows a raw cliff of about the
   ratio and a flat adjusted series across consecutive trading days; blanking the
   adjusted column or inverting the factor fails the check (§6).
+- A holding's value history does not jump across a split it was held through (§6).
 - Each banded-walk gate has its own synthetic fixture and mutation (§7).
 - Yahoo cache keys differing by exchange, period or interval do not collide, and a
   rejected fetch is retried (§9).
