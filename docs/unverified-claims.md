@@ -5,7 +5,7 @@ source could be reached on the review date. Each one is open for a contributor
 to confirm or correct with a primary source. See the sourcing rule in
 [CONTRIBUTING.md](../CONTRIBUTING.md).
 
-Last reviewed: 2026-11-29.
+Last reviewed: 2026-11-29; rows dated 2026-12-22 were added then.
 
 Each row has a GitHub issue labelled
 [`unverified-claim`](https://github.com/hariharanvisves/indian-market-skills/issues?q=label%3Aunverified-claim).
@@ -15,7 +15,12 @@ When you resolve one, remove its row here and close the issue.
 
 | Skill | Claim | Status | Primary source to check |
 |---|---|---|---|
-| `indian-capital-gains-tax` | "Month" means a British-calendar month (General Clauses Act §3(35)) | Confirmed only through secondary search results | General Clauses Act 1897 text (indiacode.nic.in) |
+| `indian-capital-gains-tax` | "Month" means a British-calendar month (General Clauses Act §3(35)) | Confirmed only through secondary search results; the Delhi High Court quotes §3(35) in *Bharti Gupta Ramola* (read 2026-12-22) | General Clauses Act 1897 text (indiacode.nic.in) |
+| `indian-capital-gains-tax`, `non-equity-capital-gains` | A sale on the 12- or 24-month anniversary is short term | Contested. Delhi HC (12 Apr 2012) and ITAT Mumbai (14 Aug 2024), both read on indiankanoon, held it long term under the 1961 wording. Later appeals and other High Courts were not checked. The skills keep short term as the cautious default (2026-12-22) | Supreme Court or CBDT ruling on §2(101) |
+| `indian-capital-gains-tax`, `indian-broker-statement-formats` | CBDT Circulars 704 (contract-note date) and 768 (FIFO per account) | incometaxindia.gov.in returned 403; 704 read as quoted in the ITAT Mumbai order, 768 not read in full (2026-12-22) | Both circulars on incometaxindia.gov.in |
+| `itr-filing-schedules` | CBDT Circular 28/2016: age is reached the day before the birthday | Read as an extract of the official page in search results and in a secondary reproduction (2026-12-22) | Circular 28/2016 on incometaxindia.gov.in |
+| `indian-capital-gains-tax`, `itr-filing-schedules` | Section numbers in the Finance Act 2026 as enacted: s.43 (gold bonds), s.2(2) and s.3(2) (agricultural income) | Seen in search extracts of the Gazette copy. Clause text read in the Bill; the gold-bond text also in the consolidated 2025 Act (2026-12-22) | Finance Act 2026 (egazette 271439) |
+| `itr-filing-schedules` | A 26AS Part VIII, IX or F row is never the taxpayer's own credit | Derived from the part titles in the TRACES FAQ, which describe tax deducted or paid by the taxpayer as buyer, tenant or payer; no page states it as a rule (2026-12-22) | TRACES or e-filing FAQ |
 | `itr-filing-schedules` | Text of CBDT Circular 2/2015 (no §234A interest on self-assessment tax paid before the due date) | §536(2)(j) of the 2025 Act continues circulars not inconsistent with it, and §423(4)(d) omits self-assessment tax; the circular itself was read only on a mirror (itatonline) | Circular 2/2015 on incometaxindia.gov.in; CBDT FAQ on §§423-426 |
 | `itr-filing-schedules` | How Indian tax on treaty-country foreign income is computed for the credit (Rule 76(7)(a) says "tax payable under the Act on such income" without a method) | The AY 2026-27 ITR-2 form (Notification 46/2026) and its validation rules cap relief at the lower of foreign tax paid and "tax payable on such income under normal provisions in India" (read 2026-11-29); the e-filing portal publishes no method. The instructions sit on incometaxindia.gov.in (403). | CBDT FAQ or ITR-2 instructions on Schedule FSI |
 | `nps-taxation` | Schedule II Sl. 6(b) (and Sl. 15(b) for UPS) "the said payment does not exceed 60% of the total amount payable": a cap (only the excess taxable) or a condition (whole lump sum taxable under §124(6)) | PFRDA says only "extant Income Tax Act" (All Citizen exit FAQ Q94, March 2026); its NPS Vatsalya page calls 60% tax-exempt under Schedule II Sl. 6. Neither says cap or condition. No CBDT, PIB or Finance Ministry statement found (PIB release unreadable, 403), read 2026-11-29. | Schedule II Sl. 6 and Sl. 15 and §124(6) as enacted; any CBDT notification or circular on the PFRDA 2025 amendment |
@@ -75,6 +80,7 @@ When you resolve one, remove its row here and close the issue.
 
 | Skill | Claim | Status | Primary source to check |
 |---|---|---|---|
+| `backtest-engine-correctness` | Sortino downside deviation divides by all periods | The Rollinger and Hoffman paper was read only as a search extract; the download failed (2026-12-22) | The paper on cmegroup.com |
 | `nse-options-mechanics` | Window of the stock-derivative VWAP before 3 Aug 2026 | Neither SEBI Master Circular Ch. 5 ¶3.1.2.7 nor NSE's settlement page states the window. SEBI's 16 Jan 2026 circular says the cash closing price is the VWAP of the last 30 minutes of the Continuous Trading Session, so the pre-3-Aug-2026 window is inferred as that; the derivative clause states it explicitly only from 7 Dec 2026. | NSE Clearing circular or bye-laws on the stock-derivative final settlement price |
 | `nse-trading-calendar` | NSE's market-timings page disagrees with its pre-open and CAS pages, and no NSE page yet shows the 7 Dec 2026 auction timings | From 7 Dec 2026 SEBI's 15 Oct 2026 circular sets CAS at 15:30 to 15:40. NSE's market-timings page (updated 11/11/2026) still shows 09:08 and a 15:40 to 16:00 closing session, and its CAS page (12/08/2026) shows 15:15 to 15:35. NSE's own 6 Nov 2026 circulars were not read (numbers not found). | NSE trading-timings page and the current NSE market-timings circular |
 | `nse-trading-calendar` | Broker MIS intraday square-off times | Left out on purpose. Read 2026-11-26 on each broker's own page; Upstox changed its times on 11 Sep 2026, so they move often. | Each broker's published square-off page (Zerodha, Upstox, Dhan, Angel One) |
@@ -85,6 +91,7 @@ When you resolve one, remove its row here and close the issue.
 
 | Skill | Claim | Status | Primary source to check |
 |---|---|---|---|
+| `indian-broker-statement-formats` | Column order of the old Form 26AS Part C, and the AIS columns for advance and self-assessment tax | Part C order seen only in third-party copies. The AIS FAQ names no challan columns (2026-12-22) | A current 26AS and AIS file; TRACES file format |
 | `nse-bhavcopy-corporate-actions` | `www.nseindia.com` page and `/api/...` paths 301-redirect to `www.nseindia.in`; `.com` homepage 403 to scripted clients | Re-observed 2026-11-29: www.nseindia.com page, /api and /static paths 301 to www.nseindia.in; both homepages return 403; nsearchives.nseindia.com serves 200 with no redirect. No NSE notice found. | NSE notice or circular on the host change |
 | `nse-bhavcopy-corporate-actions` | Yahoo chart API `meta.chartPreviousClose` is not the previous session close for ranges longer than 1d | Observed 2026-11-26 on RELIANCE.NS only: with `range=1mo` it equals the first bar's close in the range. The API is unofficial and undocumented. | None exists; re-observe before relying on it |
 | `indian-broker-statement-formats` | Zerodha `-E` suffix, Console sheet names, Groww has no SIP column, CAMS JSON `dtTrxnResult`, CAMS and INDmoney `.xls` being OLE2, ITD `aced0005` wrapper, AIS categories | Observed on real files. These are not publicly documented. | A current statement file from each source |

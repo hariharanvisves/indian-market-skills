@@ -187,7 +187,7 @@ Restart the agent session and the skill is available.
 
 | Skill | What it covers |
 |---|---|
-| [`backtest-engine-correctness`](skills/backtest-engine-correctness/) | 26 defect classes: look-ahead, annualisation, phantom trades, cost sizing, metrics, engine versioning, NSE fill realism, intraday bar integrity, seeded simulation |
+| [`backtest-engine-correctness`](skills/backtest-engine-correctness/) | 27 defect classes: look-ahead, annualisation, phantom trades, cost sizing, metrics, engine versioning, NSE fill realism, intraday bar integrity, seeded simulation |
 | [`momentum-factor-research`](skills/momentum-factor-research/) | Lookback ladder, volatility estimator choice, parameter sensitivity, factor vs portfolio validation, safe formula engines |
 | [`nse-options-mechanics`](skills/nse-options-mechanics/) | European exercise, IV non-convergence, expiry as an instant, dated settlement-price rules, one ATM definition, multi-leg payoff |
 
@@ -227,7 +227,8 @@ They cause silent errors that push results the wrong way:
 4. **Carry-forward is 8 years, and only if you file on time** (by the original
    due date). It is not indefinite.
 5. **The boundary is calendar months.** LTCG needs **more than** 12 months. A
-   holding of exactly 12 months is short term, so `>=` flips a 20% rate to 12.5%,
+   holding of exactly 12 months is short term by default (a High Court ruling says
+   otherwise, so flag it), so `>=` flips a 20% rate to 12.5%,
    and `days_held > 365` is wrong whenever the window spans 29 February.
 
 ## How the facts are kept honest

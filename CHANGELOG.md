@@ -1,5 +1,35 @@
 # Changelog
 
+## Unreleased
+
+### Fixed
+- `itr-filing-schedules`: TDS rows were de-duplicated on section, date and amount, and a row
+  with no TAN was treated as a stub. That counts an undated AIS total twice and drops the
+  seller's or landlord's own Part IV credit. Form 26AS now sets the credit, by part, and
+  other documents are reconciled per deductor and section. Eval case 5 taught the old rule.
+- `itr-filing-schedules`: §234C omitted payment by 31 March, and §234B was missing.
+- `indian-capital-gains-tax`: "STCL to STCG first" was stated as law. It is a choice.
+- `indian-capital-gains-tax`, `non-equity-capital-gains`, README: a sale on the 12- or
+  24-month anniversary was stated as settled short term. It is contested (Delhi High Court,
+  *Bharti Gupta Ramola*); short term stays the default, with a flag.
+- `indian-broker-statement-formats`: the ETF check relied on a hand-typed list and a suffix
+  pattern that misses 282 of NSE's 369 ETFs. It now uses NSE's ETF list.
+- `backtest-engine-correctness`: the description said 24 defect classes.
+
+### Added
+- `itr-filing-schedules` 1.5: loss set-off between heads by regime, credit per country and
+  treaty limit, order of a self-assessment payment, section 12 (deductions, age,
+  agricultural income), `references/deduction-notes.md`, concordance rows.
+- `indian-capital-gains-tax` 1.5: unused basic exemption, trade date, gifts, ETF list,
+  Finance Act 2026 s.43 for gold bonds, section 9 (remaining FIFO lots).
+- `indian-broker-statement-formats` 1.3: sections 20 to 22 (side and trade date; Form 26AS,
+  AIS, challans and Form 1042-S; atomic import and reversal twins).
+- `mf-scheme-matching` 1.3: pair reversals on the folio stated in the file.
+- `non-equity-capital-gains` 1.2: official check for the Cost Inflation Index table.
+- `foreign-equity-for-residents` 1.4: foreign tax credit per source and country.
+- `nse-bhavcopy-corporate-actions` 1.5: value history needs price and units on one basis.
+- `backtest-engine-correctness` 1.5: section 27 (month returns, Sortino denominator).
+
 ## 1.4.2 — 2026-11-29
 
 ### Fixed
